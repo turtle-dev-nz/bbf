@@ -24,3 +24,5 @@ dist-ssr
 *.sw?
 
 src/components/ui/nz-map-interactive
+# Local env (values are public, but keep machine-specific settings out of git)
+.env

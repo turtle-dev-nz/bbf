@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { ROUTES } from "../../app/routes";
-
-const SITE_URL = "https://www.bigbrainfoundation.org";
-const SHARE_IMAGE = `${SITE_URL}/social/sams-big-brain-run.webp`;
+import { SITE_URL } from "../../app/site";
+import { BBR_MONEY } from "../../events/sams-big-brain-run/data/content";
+const SHARE_IMAGE = `${SITE_URL}/social/sams-big-brain-run.jpg`;
 
 type Metadata = {
   title: string;
@@ -37,6 +37,23 @@ function setCanonical(url: string) {
   element.href = url;
 }
 
+/** Campaign pages use the run badge as their tab icon; the rest of the site keeps the foundation's. */
+function setIcons(campaign: boolean) {
+  const icon = document.head.querySelector<HTMLLinkElement>('link[rel="icon"]');
+  if (icon) {
+    icon.type = campaign ? "image/png" : "image/svg+xml";
+    icon.href = campaign ? "/sbbr-icon-96.png" : "/favicon.svg";
+  }
+
+  let touch = document.head.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]');
+  if (!touch) {
+    touch = document.createElement("link");
+    touch.rel = "apple-touch-icon";
+    document.head.appendChild(touch);
+  }
+  touch.href = campaign ? "/sbbr-apple-touch-icon.png" : "/apple-touch-icon.png";
+}
+
 function setStructuredData(schema: Record<string, unknown>) {
   let element = document.head.querySelector<HTMLScriptElement>('script[data-page-schema="true"]');
 
@@ -50,8 +67,7 @@ function setStructuredData(schema: Record<string, unknown>) {
   element.textContent = JSON.stringify(schema);
 }
 
-const RUN_DESCRIPTION =
-  "Sam is running 25 ultramarathons in 25 days, Cape Reinga to Wellington, to help give New Zealand's brain tumour registry a running start. 100% of donations go to NANOS.";
+const RUN_DESCRIPTION = `Sam is running 25 ultramarathons in 25 days, Cape Reinga to Wellington, to help give New Zealand's brain tumour registry a running start. ${BBR_MONEY.metaSentence}`;
 
 function metadataForPath(pathname: string): Metadata {
   const organization = {
@@ -88,7 +104,7 @@ function metadataForPath(pathname: string): Metadata {
           "@type": "Event",
           name: "Sam's Big Brain Run",
           description: RUN_DESCRIPTION,
-          startDate: "2027-01",
+          startDate: "2027-01-16",
           eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
           eventStatus: "https://schema.org/EventScheduled",
           location: {
@@ -123,6 +139,10 @@ function metadataForPath(pathname: string): Metadata {
       return { ...page("Live dashboard", "Internal."), noindex: true };
   }
 
+  if (pathname.startsWith(`${ROUTES.samsBigBrainRun}/`)) {
+    return { ...page("Page not found", RUN_DESCRIPTION), noindex: true };
+  }
+
   return {
     title: "Big Brain Foundation | Better Brain Health for New Zealand",
     description:
@@ -152,6 +172,7 @@ export function PageMetadata({ pathname }: { pathname: string }) {
     setMeta("name", "twitter:description", metadata.description);
     setMeta("name", "twitter:image", SHARE_IMAGE);
     setStructuredData(metadata.schema);
+    setIcons(pathname.startsWith(ROUTES.samsBigBrainRun));
     setMeta("name", "robots", metadata.noindex ? "noindex, nofollow" : "index, follow");
   }, [pathname]);
 
