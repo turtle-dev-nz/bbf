@@ -21,7 +21,9 @@ export const TERRAIN_SOURCE = "bbr-dem";
 const HILLSHADE_SOURCE = "bbr-dem-hillshade";
 const CONTOUR_SOURCE = "bbr-contours";
 const MASK_SOURCE = "bbr-mask";
-export const TERRAIN_EXAGGERATION = 1.45;
+/** Hills pushed up so the climbs read: gently for the whole route, harder when zoomed to one day. */
+export const TERRAIN_EXAGGERATION = 1.6;
+export const TERRAIN_EXAGGERATION_DAY = 2.4;
 
 export const MAP_COLOURS = {
   land: "#11161a",

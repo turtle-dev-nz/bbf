@@ -47,6 +47,7 @@ export default function RunMapView(props: RunMapViewProps) {
         progressKm={props.progressKm}
         marker={props.marker}
         highlightDay={props.highlightDay}
+        selectedDay={props.selectedDay}
         view={props.view}
         viewNonce={props.viewNonce}
         threeD={props.threeD}

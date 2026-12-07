@@ -9,8 +9,14 @@ import {
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { ROUTE } from "../data/route";
-import { loadMapStyle, MAP_COLOURS as C, TERRAIN_EXAGGERATION, TERRAIN_SOURCE } from "./mapStyle";
-import { BOUNDS, STAGES, linesUpTo, pointAtKm, type LngLat } from "./routeGeometry";
+import {
+  loadMapStyle,
+  MAP_COLOURS as C,
+  TERRAIN_EXAGGERATION,
+  TERRAIN_EXAGGERATION_DAY,
+  TERRAIN_SOURCE,
+} from "./mapStyle";
+import { BOUNDS, STAGES, linesUpTo, pointAtKm, stageByDay, type LngLat, type TrackStage } from "./routeGeometry";
 import type { MapView, MarkerMode } from "./mapTypes";
 
 setWorkerUrl(workerUrl);
@@ -25,6 +31,8 @@ type Props = {
   marker: MarkerMode;
   /** Stage whose town marker is ringed (selected, or the active day in planned mode) */
   highlightDay: number | null;
+  /** Day picked in full screen: the camera flies to that stage, tilted and side-on */
+  selectedDay: number | null;
   view: MapView;
   /** Bump to re-apply the current view (e.g. tapping "Follow Sam" again after panning away) */
   viewNonce: number;
@@ -48,6 +56,52 @@ const NZ_BOUNDS: [LngLat, LngLat] = [
 const SRC_PLANNED = "bbr-planned";
 const SRC_DONE = "bbr-done";
 const SRC_TOWNS = "bbr-towns";
+const SRC_FOCUS = "bbr-focus";
+
+/** Tilt for a day close-up: steep enough to show the climbs, not so steep the far end vanishes. */
+const DAY_PITCH = 62;
+
+/** Compass bearing in degrees from a to b (0 = north, 90 = east). */
+function bearingDeg(a: LngLat, b: LngLat): number {
+  const y = Math.sin(rad(b[0] - a[0])) * Math.cos(rad(b[1]));
+  const x = Math.cos(rad(a[1])) * Math.sin(rad(b[1])) - Math.sin(rad(a[1])) * Math.cos(rad(b[1])) * Math.cos(rad(b[0] - a[0]));
+  return (Math.atan2(y, x) * 180) / Math.PI;
+}
+const rad = (d: number) => (d * Math.PI) / 180;
+
+/**
+ * Camera bearing for a stage close-up. The stage's overall direction is turned to run left to
+ * right across the screen, so the camera looks at the day side-on: the climbs show as height,
+ * and the line reads the same way as the elevation profile (start left, finish right).
+ * A stage that ends near where it starts uses its farthest point for the direction.
+ */
+function sideOnBearing(stage: TrackStage): number {
+  const a = stage.coords[0];
+  let b = stage.coords[stage.coords.length - 1];
+  const d = (p: LngLat) => (p[0] - a[0]) ** 2 + (p[1] - a[1]) ** 2;
+  if (d(b) < 1e-4) b = stage.coords.reduce((far, p) => (d(p) > d(far) ? p : far), a);
+  const bearing = bearingDeg(a, b) - 90;
+  return ((bearing + 540) % 360) - 180;
+}
+
+function stageBounds(stage: TrackStage): [LngLat, LngLat] {
+  let [w, s, e, n] = [180, 90, -180, -90];
+  for (const [lng, lat] of stage.coords) {
+    w = Math.min(w, lng);
+    e = Math.max(e, lng);
+    s = Math.min(s, lat);
+    n = Math.max(n, lat);
+  }
+  return [
+    [w, s],
+    [e, n],
+  ];
+}
+
+function focusData(day: number | null) {
+  const stage = day == null ? undefined : stageByDay(day);
+  return { type: "FeatureCollection" as const, features: stage ? [lineFeature(stage.coords)] : [] };
+}
 
 const lineFeature = (coordinates: LngLat[]) => ({
   type: "Feature" as const,
@@ -105,6 +159,7 @@ function addRouteLayers(map: MapLibreMap, progressKm: number) {
   map.addSource("bbr-gaps", { type: "geojson", data: gapData() });
   map.addSource(SRC_DONE, { type: "geojson", data: doneData(progressKm) });
   map.addSource(SRC_TOWNS, { type: "geojson", data: townData(progressKm) });
+  map.addSource(SRC_FOCUS, { type: "geojson", data: focusData(null) });
 
   map.addLayer(
     {
@@ -123,6 +178,27 @@ function addRouteLayers(map: MapLibreMap, progressKm: number) {
       source: SRC_PLANNED,
       layout: { "line-join": "round" },
       paint: { "line-color": C.ink, "line-opacity": 0.6, "line-width": width(1.6, 2.4), "line-dasharray": [1.8, 1.5] },
+    },
+    beforeId,
+  );
+  // The selected day: a white glow under the line, so the stage stands out from the rest of the route.
+  map.addLayer(
+    {
+      id: "bbr-focus-glow",
+      type: "line",
+      source: SRC_FOCUS,
+      layout: round,
+      paint: { "line-color": "#ffffff", "line-opacity": 0.28, "line-width": width(10, 20), "line-blur": 7 },
+    },
+    beforeId,
+  );
+  map.addLayer(
+    {
+      id: "bbr-focus",
+      type: "line",
+      source: SRC_FOCUS,
+      layout: round,
+      paint: { "line-color": "#ffffff", "line-opacity": 0.9, "line-width": width(2.4, 3.6) },
     },
     beforeId,
   );
@@ -253,7 +329,8 @@ const HANDLERS = [
  * Default export so it can be loaded with React.lazy (keeps MapLibre out of the main bundle).
  */
 export default function RunMapCanvas(props: Props) {
-  const { host, interactive, progressKm, marker, highlightDay, view, viewNonce, threeD, padding, scrubKm } = props;
+  const { host, interactive, progressKm, marker, highlightDay, selectedDay, view, viewNonce, threeD, padding, scrubKm } =
+    props;
   const { reducedMotion, label } = props;
 
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -399,6 +476,12 @@ export default function RunMapCanvas(props: Props) {
     map.setFilter("bbr-town-ring", ["==", ["get", "day"], highlightDay ?? -1]);
   }, [highlightDay, ready]);
 
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    (map.getSource(SRC_FOCUS) as GeoJSONSource | undefined)?.setData(focusData(interactive ? selectedDay : null));
+  }, [selectedDay, interactive, ready]);
+
   /* ── Sam: placed by distance along the planned line, never by a GPS fix ── */
   useEffect(() => {
     const map = mapRef.current;
@@ -439,14 +522,20 @@ export default function RunMapCanvas(props: Props) {
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready) return;
-    map.setTerrain(threeD ? { source: TERRAIN_SOURCE, exaggeration: TERRAIN_EXAGGERATION } : null);
-  }, [threeD, ready]);
+    const close = interactive && selectedDay != null;
+    const exaggeration = close ? TERRAIN_EXAGGERATION_DAY : TERRAIN_EXAGGERATION;
+    map.setTerrain(threeD ? { source: TERRAIN_SOURCE, exaggeration } : null);
+  }, [threeD, ready, interactive, selectedDay]);
 
   /* ── Camera ── */
   const padKey = `${padding.top ?? 0},${padding.right ?? 0},${padding.bottom ?? 0},${padding.left ?? 0}`;
   const followKm = view === "follow" ? progressKm : null;
   const settled = useRef<HTMLElement | null>(null);
   const last3d = useRef(threeD);
+  const lastDay = useRef<number | null>(null);
+  const lastNonce = useRef(viewNonce);
+  /** True while the camera is framing the selected day (until a view button or a new pick says otherwise) */
+  const dayFocus = useRef(false);
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready) return;
@@ -458,6 +547,33 @@ export default function RunMapCanvas(props: Props) {
     const moved = settled.current !== host;
     settled.current = host;
     const duration = animate ? 1200 : 0;
+
+    const day = interactive ? selectedDay : null;
+    const dayChanged = lastDay.current !== day;
+    lastDay.current = day;
+    if (lastNonce.current !== viewNonce) dayFocus.current = false; // "Whole route" / "Follow Sam" pressed
+    lastNonce.current = viewNonce;
+    if (dayChanged) dayFocus.current = day != null;
+
+    const stage = day == null ? undefined : stageByDay(day);
+    // A new pick always flies there, even after panning; after that, re-frame (sheet opening,
+    // 2D/3D toggle) only until the visitor moves the map themselves.
+    if (stage && dayFocus.current && (dayChanged || view !== "free" || moved || toggled3d)) {
+      const [top, right, bottom, left] = padKey.split(",").map(Number);
+      map.resize();
+      map.setPadding({ top, right, bottom, left });
+      const bearing = threeD ? sideOnBearing(stage) : 0;
+      const pitch = threeD ? DAY_PITCH : 0;
+      const fit = map.cameraForBounds(stageBounds(stage), { padding: 36, bearing });
+      if (!fit) return;
+      // Tilting pushes the far end of the stage back; pull out a touch so it stays in frame.
+      const zoom = Math.min(13.5, (fit.zoom ?? 10) - (threeD ? 0.45 : 0));
+      const camera = { center: fit.center, zoom, bearing, pitch };
+      if (!animate) map.jumpTo(camera);
+      else if (dayChanged) map.flyTo({ ...camera, duration: 2400, curve: 1.3, essential: false });
+      else map.easeTo({ ...camera, duration });
+      return;
+    }
 
     if (view === "free" && !moved) {
       // The visitor is exploring: leave the camera alone. Only the 2D / 3D toggle changes the tilt.
@@ -481,7 +597,7 @@ export default function RunMapCanvas(props: Props) {
     } else {
       map.fitBounds(BOUNDS, { padding: 24, pitch: 0, bearing: 0, duration, linear: true });
     }
-  }, [ready, host, view, viewNonce, threeD, padKey, followKm, interactive, reducedMotion]);
+  }, [ready, host, view, viewNonce, threeD, padKey, followKm, interactive, reducedMotion, selectedDay]);
 
   return null;
 }
