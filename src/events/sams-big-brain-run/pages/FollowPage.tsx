@@ -1,12 +1,20 @@
+import { useMemo } from "react";
 import { FiFacebook, FiInstagram } from "react-icons/fi";
 import { CampaignLayout } from "../components/CampaignLayout";
 import { useCampaignModals } from "../context/campaignModals";
 import { BBR_FACTS, BBR_SOCIAL } from "../data/content";
+import { RunCountdown } from "../components/RunCountdown";
+import { ShareButtons } from "../components/ShareButtons";
+import { LIVE_DATA_URL } from "../config";
+import { emptySnapshot, formatNzTime, mockSnapshot, summarise, type LiveSummary } from "../live/liveData";
+import { useLiveSnapshot } from "../live/useLiveSnapshot";
+import { RunMap } from "../map/RunMap";
 import "./FollowPage.css";
 
 /**
- * Placeholder until the run starts in January. Live tracking slots in here once
- * the Garmin data is available (see LiveDashboardPage for the data side).
+ * The public tracking page: the run map and three headline figures, all from the same summary.
+ * With no LIVE_DATA_URL it shows the planned route only (never mock data in production).
+ * On dev and staging builds, add ?mockDay=12 (and &mockLive=0 for "between sessions") to preview.
  */
 export function FollowPage() {
   return (
@@ -16,38 +24,113 @@ export function FollowPage() {
   );
 }
 
+/** Preview switch for dev and staging builds only: ?mockDay=0..25 */
+function previewDay(): number | null {
+  if (import.meta.env.MODE === "production") return null;
+  const raw = new URLSearchParams(window.location.search).get("mockDay");
+  const day = raw === null ? NaN : Number(raw);
+  return Number.isInteger(day) && day >= 0 && day <= BBR_FACTS.days ? day : null;
+}
+
+function useFollowSummary() {
+  const preview = previewDay();
+  const { snapshot: remote, error } = useLiveSnapshot(preview === null ? LIVE_DATA_URL : "");
+  const snapshot = useMemo(() => {
+    if (preview !== null) {
+      const live = new URLSearchParams(window.location.search).get("mockLive") !== "0";
+      return mockSnapshot(preview, { live });
+    }
+    return LIVE_DATA_URL ? remote : emptySnapshot();
+  }, [preview, remote]);
+  const summary = useMemo(() => (snapshot ? summarise(snapshot) : null), [snapshot]);
+  return { summary, error, isPreview: preview !== null };
+}
+
+function heroCopy(summary: LiveSummary | null): { title: string; lead: string } {
+  switch (summary?.state) {
+    case "live":
+      return {
+        title: `Sam is on day ${summary.dayNumber} of ${BBR_FACTS.days}.`,
+        lead: "The map shows how far he's come along the planned route and where he's headed next. His position is delayed for safety.",
+      };
+    case "between":
+      return {
+        title: `Day ${summary.dayNumber} of ${BBR_FACTS.days} is done.`,
+        lead: "Sam is between sessions. The map shows how far he's come along the planned route and what's next.",
+      };
+    case "after":
+      return {
+        title: "Sam has finished the run.",
+        lead: `${BBR_FACTS.start} to ${BBR_FACTS.finish} in ${BBR_FACTS.days} days. The map shows the whole route.`,
+      };
+    default:
+      return {
+        title: `Live tracking starts ${BBR_FACTS.startDate}.`,
+        lead: `When Sam sets off from ${BBR_FACTS.start}, this page will show where he is, how far he's come and where he's headed next. Until then, explore the planned route and follow the build-up on social.`,
+      };
+  }
+}
+
 function FollowContent() {
   const { openContact, openDonate } = useCampaignModals();
+  const { summary, error, isPreview } = useFollowSummary();
+  const { title, lead } = heroCopy(summary);
+  const started = !!summary && summary.state !== "before";
+  const totalKm = BBR_FACTS.distanceKm.toLocaleString("en-NZ");
+
+  const dayText = !summary
+    ? "Loading…"
+    : summary.state === "live"
+      ? `Day ${summary.dayNumber} of ${BBR_FACTS.days}`
+      : summary.state === "between"
+        ? `Day ${summary.dayNumber} of ${BBR_FACTS.days} done`
+        : summary.state === "after"
+          ? "Run complete"
+          : `Day — of ${BBR_FACTS.days}`;
+  const nextTown = started && summary.state !== "after" ? summary.nextTown : undefined;
 
   return (
     <>
       <section className="bbr-page-hero">
         <div className="bbr-wrap bbr-stack bbr-stack--lg">
           <div className="bbr-stack">
+            <RunCountdown />
             <p className="bbr-eyebrow">Follow Sam</p>
-            <h1 className="bbr-h1">Live tracking starts in {BBR_FACTS.when.split(" ")[0]}.</h1>
-            <p className="bbr-lead">
-              When Sam sets off from {BBR_FACTS.start}, this page will show where he is, how far he's come and where
-              he's headed next. Until then, follow the build-up on social.
-            </p>
+            <h1 className="bbr-h1">{title}</h1>
+            <p className="bbr-lead">{lead}</p>
           </div>
           <div className="bbr-follow-live">
-            <div className="bbr-placeholder bbr-follow-map">Live map and today's stage appear here during the run</div>
+            <RunMap id="follow" summary={summary} className="bbr-follow-map" badge={isPreview ? "Preview data" : undefined} />
             <div className="bbr-follow-stats">
               <div className="bbr-card bbr-card--dark">
                 <span className="bbr-follow-stat-label">Today</span>
-                <span className="bbr-follow-stat-value">Day — of {BBR_FACTS.days}</span>
+                <span className="bbr-follow-stat-value">{dayText}</span>
               </div>
               <div className="bbr-card bbr-card--dark">
                 <span className="bbr-follow-stat-label">Distance so far</span>
                 <span className="bbr-follow-stat-value">
-                  — / {BBR_FACTS.distanceKm.toLocaleString("en-NZ")} km
+                  {started ? Math.round(summary.kmDone).toLocaleString("en-NZ") : "—"} / {totalKm} km
                 </span>
               </div>
               <div className="bbr-card bbr-card--dark">
                 <span className="bbr-follow-stat-label">Next town</span>
-                <span className="bbr-follow-stat-value">—</span>
+                <span className="bbr-follow-stat-value">
+                  {nextTown ? nextTown.name : summary?.state === "after" ? "Finished" : "—"}
+                </span>
+                {nextTown && (
+                  <span className="bbr-follow-stat-note">About {Math.round(nextTown.kmToGo)} km to go</span>
+                )}
               </div>
+              {summary?.live && (
+                <p className="bbr-follow-delay">
+                  Position as of {formatNzTime(summary.live.asOf)} NZ time (delayed for safety)
+                </p>
+              )}
+              {error && (
+                <p className="bbr-follow-delay" role="status">
+                  Live updates aren't loading right now. {summary ? "Showing the latest we have." : ""}
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -101,11 +184,9 @@ function FollowContent() {
               </button>
             </div>
             <div className="bbr-card bbr-follow-way">
-              <h3>Join Sam for a stretch</h3>
-              <p>For safety, only a small number of people will run with Sam, by arrangement.</p>
-              <button className="bbr-text-link bbr-follow-way-btn" type="button" onClick={() => openContact("join")}>
-                Ask to join <span className="bbr-arrow" aria-hidden="true">→</span>
-              </button>
+              <h3>Spread the word</h3>
+              <p>Send the run to a few people who&apos;d back Sam. It&apos;s the quickest way to help.</p>
+              <ShareButtons location="follow_page" />
             </div>
           </div>
         </div>

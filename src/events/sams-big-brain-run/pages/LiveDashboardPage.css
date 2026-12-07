@@ -40,6 +40,21 @@
   accent-color: var(--bbr-accent-strong);
 }
 
+.bbr-dash-mock .bbr-dash-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 400;
+}
+.bbr-dash-mock .bbr-dash-check input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.bbr-dash-map {
+  min-height: clamp(360px, 48vw, 520px);
+}
+
 .bbr-dash-error {
   margin: 0;
   color: #a12d1c;

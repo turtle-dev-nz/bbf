@@ -11,15 +11,7 @@
   top: 96px;
 }
 .bbr-route-map-slot {
-  min-height: 560px;
-  flex-direction: column;
-  gap: 12px;
-}
-.bbr-route-map-active {
-  font-family: var(--bbr-font-display);
-  font-weight: 700;
-  font-size: 1.2rem;
-  color: var(--bbr-accent-strong);
+  min-height: min(620px, calc(100svh - 128px));
 }
 
 .bbr-route-list {

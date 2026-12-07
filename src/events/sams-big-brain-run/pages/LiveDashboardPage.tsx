@@ -1,15 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { CampaignLayout } from "../components/CampaignLayout";
 import { LIVE_DATA_URL } from "../config";
-import {
-  fetchSnapshot,
-  formatDuration,
-  formatPace,
-  mockSnapshot,
-  summarise,
-  type LiveSnapshot,
-  type StageView,
-} from "../live/liveData";
+import { formatDuration, formatPace, mockSnapshot, summarise, type StageView } from "../live/liveData";
+import { useLiveSnapshot } from "../live/useLiveSnapshot";
+import { RunMap } from "../map/RunMap";
 import "./LiveDashboardPage.css";
 
 /**
@@ -26,30 +20,13 @@ export function LiveDashboardPage() {
 function Dashboard() {
   const isMock = !LIVE_DATA_URL;
   const [mockDays, setMockDays] = useState(12);
-  const [remote, setRemote] = useState<LiveSnapshot | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [mockLive, setMockLive] = useState(true);
+  const { snapshot: remote, error } = useLiveSnapshot(LIVE_DATA_URL);
 
-  useEffect(() => {
-    if (isMock) return;
-    const controller = new AbortController();
-    const load = () =>
-      fetchSnapshot(LIVE_DATA_URL, controller.signal)
-        .then((s) => {
-          setRemote(s);
-          setError(null);
-        })
-        .catch((e: unknown) => {
-          if (!controller.signal.aborted) setError(e instanceof Error ? e.message : String(e));
-        });
-    load();
-    const id = window.setInterval(load, 5 * 60 * 1000);
-    return () => {
-      controller.abort();
-      window.clearInterval(id);
-    };
-  }, [isMock]);
-
-  const snapshot = useMemo(() => (isMock ? mockSnapshot(mockDays) : remote), [isMock, mockDays, remote]);
+  const snapshot = useMemo(
+    () => (isMock ? mockSnapshot(mockDays, { live: mockLive }) : remote),
+    [isMock, mockDays, mockLive, remote],
+  );
   const summary = useMemo(() => (snapshot ? summarise(snapshot) : null), [snapshot]);
 
   return (
@@ -79,6 +56,10 @@ function Dashboard() {
               value={mockDays}
               onChange={(e) => setMockDays(Number(e.target.value))}
             />
+            <label className="bbr-dash-check">
+              <input type="checkbox" checked={mockLive} onChange={(e) => setMockLive(e.target.checked)} />
+              Session in progress (off = between sessions; with 0 days = before the run)
+            </label>
           </div>
         )}
 
@@ -87,6 +68,8 @@ function Dashboard() {
             Couldn't load live data: {error}
           </p>
         )}
+
+        <RunMap id="dashboard" summary={summary} className="bbr-dash-map" badge={isMock ? "Mock data" : undefined} />
 
         {!summary ? (
           <p className="bbr-muted">Loading…</p>

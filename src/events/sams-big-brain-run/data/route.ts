@@ -2,7 +2,8 @@
  * Planned route, from "01_SBBR_Daily_route-291026-DRAFT" (Route_Maps, WORKING DRAFT, 29 Oct 2026).
  * Town to town only; dates are deliberately not published while the route is a draft.
  *
- * `coords` is optional and left for the D3 map component to fill in ([longitude, latitude]).
+ * The map's line comes from routeTrack.json (built by scripts/build-route.mjs from these stages),
+ * not from `coords`, which is unused.
  */
 export type RouteStage = {
   day: number;
@@ -44,7 +45,8 @@ export const ROUTE: RouteStage[] = [
   { day: 25, from: "Pukerua Bay", to: "Wellington", km: 46, note: "via Porirua" },
 ];
 
+/**
+ * Sum of the draft stages. Blurbs use BBR_FACTS.distanceKm (content.tsx) instead, which is the
+ * organisers' confirmed headline figure; the stage list will be updated to match the final route.
+ */
 export const ROUTE_TOTAL_KM = ROUTE.reduce((sum, stage) => sum + stage.km, 0);
-
-/** Rounded figure for blurbs ("about 1,200 km"). */
-export const ROUTE_TOTAL_KM_ROUNDED = Math.round(ROUTE_TOTAL_KM / 100) * 100;

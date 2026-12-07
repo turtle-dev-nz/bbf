@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { ROUTE, ROUTE_STATUS, ROUTE_TOTAL_KM } from "../data/route";
+import { ROUTE, ROUTE_STATUS } from "../data/route";
+import { BBR_FACTS } from "../data/content";
 import { usePrefersReducedMotion } from "../hooks/motion";
+import { RunMap } from "../map/RunMap";
 import "./RouteSection.css";
 
 const PREVIEW_COUNT = 6;
 
 /**
- * Route map slot + town-to-town list.
+ * Route map + town-to-town list.
  *
  * As the list scrolls past the middle of the screen, a trail fills down the rail and the
- * current day is highlighted. `activeDay` is what the D3 map should use to draw the route
- * up to that point and light the matching marker.
+ * current day is highlighted. The map (planned-route mode, no live data) draws the route
+ * up to the end of `activeDay` and rings that day's town.
  */
 export function RouteSection() {
   const [expanded, setExpanded] = useState(false);
@@ -47,18 +49,19 @@ export function RouteSection() {
   }, [activeDay, expanded]);
 
   return (
-    <section className="bbr-section" aria-labelledby="bbr-route-title">
+    <section className="bbr-section" id="route" aria-labelledby="bbr-route-title">
       <div className="bbr-wrap bbr-route">
         <div className="bbr-route-map">
-          {/* TODO: mount the D3 route map here, e.g. <RouteMap stages={ROUTE} activeDay={activeDay} /> */}
-          <div className="bbr-placeholder bbr-route-map-slot">
-            <span>Interactive route map (D3 component goes here)</span>
-            {active && (
-              <span className="bbr-route-map-active" aria-live="polite">
-                Day {active.day}: {active.from} → {active.to} · {kmToActive.toLocaleString("en-NZ")} km in
-              </span>
-            )}
-          </div>
+          <RunMap
+            id="route"
+            activeDay={activeDay}
+            className="bbr-route-map-slot"
+            caption={
+              active
+                ? `Day ${active.day}: ${active.from} → ${active.to} · ${kmToActive.toLocaleString("en-NZ")} km in`
+                : "Planned route"
+            }
+          />
         </div>
 
         <div className="bbr-route-list bbr-stack">
@@ -66,7 +69,7 @@ export function RouteSection() {
             The route
           </h2>
           <p className="bbr-muted">
-            {ROUTE_STATUS}. About {ROUTE_TOTAL_KM.toLocaleString("en-NZ")} km over 25 days.
+            {ROUTE_STATUS}. About {BBR_FACTS.distanceKm.toLocaleString("en-NZ")} km over {BBR_FACTS.days} days.
           </p>
           <ol
             ref={listRef}
