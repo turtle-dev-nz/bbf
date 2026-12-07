@@ -112,7 +112,7 @@ function addRouteLayers(map: MapLibreMap, progressKm: number) {
       type: "line",
       source: "bbr-gaps",
       layout: round,
-      paint: { "line-color": C.ink, "line-opacity": 0.4, "line-width": 1.5, "line-dasharray": [0.1, 2.5] },
+      paint: { "line-color": C.ink, "line-opacity": 0.45, "line-width": 1.5, "line-dasharray": [0.1, 2.5] },
     },
     beforeId,
   );
@@ -122,7 +122,7 @@ function addRouteLayers(map: MapLibreMap, progressKm: number) {
       type: "line",
       source: SRC_PLANNED,
       layout: { "line-join": "round" },
-      paint: { "line-color": C.ink, "line-opacity": 0.72, "line-width": width(1.9, 2.8), "line-dasharray": [1.8, 1.5] },
+      paint: { "line-color": C.ink, "line-opacity": 0.6, "line-width": width(1.6, 2.4), "line-dasharray": [1.8, 1.5] },
     },
     beforeId,
   );
@@ -132,7 +132,7 @@ function addRouteLayers(map: MapLibreMap, progressKm: number) {
       type: "line",
       source: SRC_DONE,
       layout: round,
-      paint: { "line-color": C.accentLight, "line-opacity": 0.38, "line-width": width(9, 18), "line-blur": 8 },
+      paint: { "line-color": C.accent, "line-opacity": 0.55, "line-width": width(12, 22), "line-blur": 9 },
     },
     beforeId,
   );
@@ -142,7 +142,7 @@ function addRouteLayers(map: MapLibreMap, progressKm: number) {
       type: "line",
       source: SRC_DONE,
       layout: round,
-      paint: { "line-color": "#ffffff", "line-width": width(5, 8.5) },
+      paint: { "line-color": C.dark, "line-width": width(5.5, 9) },
     },
     beforeId,
   );
@@ -152,7 +152,7 @@ function addRouteLayers(map: MapLibreMap, progressKm: number) {
       type: "line",
       source: SRC_DONE,
       layout: round,
-      paint: { "line-color": C.accent, "line-width": width(3, 5.5) },
+      paint: { "line-color": C.accentLight, "line-width": width(3.4, 6) },
     },
     beforeId,
   );
@@ -179,8 +179,8 @@ function addRouteLayers(map: MapLibreMap, progressKm: number) {
     filter: ["!", isEnd],
     paint: {
       "circle-radius": ["interpolate", ["linear"], ["zoom"], 4.5, 2.6, 5.6, 5.5, 7, 9, 12, 12],
-      "circle-color": ["case", done, C.accent, "#ffffff"],
-      "circle-stroke-color": ["case", done, "#ffffff", C.ink],
+      "circle-color": ["case", done, C.accent, C.dark],
+      "circle-stroke-color": C.ink,
       "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 4.5, 1, 7, 1.8],
     },
   });
@@ -191,8 +191,8 @@ function addRouteLayers(map: MapLibreMap, progressKm: number) {
     filter: isEnd,
     paint: {
       "circle-radius": ["interpolate", ["linear"], ["zoom"], 4.5, 5.5, 7, 10, 12, 13],
-      "circle-color": ["case", ["==", ["get", "kind"], "finish"], ["case", done, C.accent, C.ink], C.ink],
-      "circle-stroke-color": "#ffffff",
+      "circle-color": ["case", ["==", ["get", "kind"], "finish"], ["case", done, C.accent, C.dark], C.dark],
+      "circle-stroke-color": C.ink,
       "circle-stroke-width": 2.5,
     },
   });
@@ -209,7 +209,7 @@ function addRouteLayers(map: MapLibreMap, progressKm: number) {
       "text-allow-overlap": true,
       "text-ignore-placement": true,
     },
-    paint: { "text-color": ["case", done, "#ffffff", C.ink] },
+    paint: { "text-color": C.ink },
   });
   map.addLayer({
     id: "bbr-end-label",
@@ -225,7 +225,7 @@ function addRouteLayers(map: MapLibreMap, progressKm: number) {
       ],
       "text-font": ["Noto Sans Bold"],
       "text-size": 11.5,
-      "text-letter-spacing": 0.08,
+      "text-letter-spacing": 0.14,
       "text-line-height": 1.25,
       "text-anchor": "left",
       // The finish label drops below its marker, clear of the base map's own "Wellington".
