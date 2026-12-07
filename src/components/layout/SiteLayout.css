@@ -91,6 +91,17 @@
   text-decoration: none;
 }
 
+.site-global-footer__button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.site-global-footer__button:hover {
+  text-decoration: underline;
+}
+
 @media (max-width: 768px) {
   .site-nav__inner,
   .site-global-footer__inner {

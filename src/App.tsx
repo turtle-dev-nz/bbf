@@ -8,8 +8,11 @@ import { RegistryPage } from "./events/sams-big-brain-run/pages/RegistryPage";
 import { FaqPage } from "./events/sams-big-brain-run/pages/FaqPage";
 import { GeorgiesStoryPage } from "./events/sams-big-brain-run/pages/GeorgiesStoryPage";
 import { LiveDashboardPage } from "./events/sams-big-brain-run/pages/LiveDashboardPage";
+import { CampaignNotFoundPage } from "./events/sams-big-brain-run/pages/CampaignNotFoundPage";
 import { NZMapUnderlay } from "./components/ui/NZMapUnderlay";
 import { PageMetadata } from "./components/seo/PageMetadata";
+import { Analytics } from "./analytics/Analytics";
+import { CookieBanner } from "./analytics/CookieBanner";
 
 function App() {
   const { pathname } = useLocation();
@@ -19,6 +22,8 @@ function App() {
   return (
     <>
       <PageMetadata pathname={pathname} />
+      {/* After PageMetadata, so page views are sent with the new page's title. */}
+      <Analytics pathname={pathname} />
 
       {/* Fixed map + trail */}
       {showUnderlay ? <NZMapUnderlay /> : null}
@@ -34,9 +39,12 @@ function App() {
           <Route path={ROUTES.faq} element={<FaqPage />} />
           <Route path={ROUTES.georgiesStory} element={<GeorgiesStoryPage />} />
           <Route path={ROUTES.liveDashboard} element={<LiveDashboardPage />} />
+          <Route path={`${ROUTES.samsBigBrainRun}/*`} element={<CampaignNotFoundPage />} />
           <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
         </Routes>
       </div>
+
+      <CookieBanner />
     </>
   );
 }
