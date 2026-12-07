@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CAMPAIGN_STATS_URL } from "../config";
 
 export type Supporter = {
@@ -36,10 +36,19 @@ export function supporterKey(s: Supporter): string {
  * page is visible so new supporters appear without a reload.
  * Older deployments only return `total`; supporterCount/recent stay empty until the new script is live.
  */
-export function useCampaignStats(): CampaignStats & { isLoading: boolean; failed: boolean } {
+export type CampaignStatsState = CampaignStats & {
+  isLoading: boolean;
+  failed: boolean;
+  /** Fetch now, outside the polling schedule (e.g. straight after someone donates). */
+  refresh: () => void;
+};
+
+export function useCampaignStats(): CampaignStatsState {
   const [stats, setStats] = useState<CampaignStats>(EMPTY);
   const [isLoading, setIsLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const loadRef = useRef<() => void>(() => {});
+  const refresh = useCallback(() => loadRef.current(), []);
 
   useEffect(() => {
     let controller: AbortController | null = null;
@@ -86,19 +95,23 @@ export function useCampaignStats(): CampaignStats & { isLoading: boolean; failed
       schedule();
     };
 
+    loadRef.current = () => {
+      if (!disposed) load();
+    };
     load();
     schedule();
     document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
       disposed = true;
+      loadRef.current = () => {};
       controller?.abort();
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
 
-  return { ...stats, isLoading, failed };
+  return { ...stats, isLoading, failed, refresh };
 }
 
 /** "4 min ago", "3 h ago", "2 days ago" */

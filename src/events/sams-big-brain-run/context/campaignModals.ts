@@ -1,10 +1,19 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext, type SyntheticEvent } from "react";
 import type { ContactTopic } from "../components/ContactModal";
+import type { PartnerId } from "../data/content";
+
+/**
+ * Which button opened the donation form, for analytics ("hero", "sticky_bar"...).
+ * Also accepts a click event, so `onClick={openDonate}` still works (recorded as the page only).
+ */
+export type DonateSource = string | SyntheticEvent;
 
 export type CampaignModals = {
-  openDonate: () => void;
+  openDonate: (source?: DonateSource) => void;
   openContact: (topic?: ContactTopic) => void;
   openStory: () => void;
+  openGeorgie: () => void;
+  openPartner: (partner: PartnerId) => void;
 };
 
 export const CampaignModalsContext = createContext<CampaignModals | null>(null);

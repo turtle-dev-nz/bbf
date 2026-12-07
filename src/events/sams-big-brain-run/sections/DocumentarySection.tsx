@@ -11,7 +11,7 @@ interface DocumentarySectionProps {
 
 export function DocumentarySection({ showRunLink = true }: DocumentarySectionProps) {
   return (
-    <section className="bbr-section" aria-labelledby="bbr-doc-title">
+    <section className="bbr-section" id="documentary" aria-labelledby="bbr-doc-title">
       <div className="bbr-wrap">
         <div className="bbr-doc">
           <div className="bbr-video bbr-doc-video">
@@ -28,12 +28,12 @@ export function DocumentarySection({ showRunLink = true }: DocumentarySectionPro
               Every kilometre, every conversation.
             </h2>
             <p className="bbr-body">
-              Filming has started. Along the way Sam and the family will meet patients, whānau, carers, clinicians and
+              Filming has started. Along the way Sam and his family will meet patients, whānau, carers, clinicians and
               researchers, and a full-length documentary will carry their stories well beyond the run.
             </p>
             {showRunLink && (
               <Link className="bbr-text-link" to={ROUTES.theRun}>
-                The run and the crew <span className="bbr-arrow" aria-hidden="true">→</span>
+                More about the run <span className="bbr-arrow" aria-hidden="true">→</span>
               </Link>
             )}
             <a className="bbr-doc-pwi" href={PEOPLE_WITH_IDEAS_URL} target="_blank" rel="noopener noreferrer">

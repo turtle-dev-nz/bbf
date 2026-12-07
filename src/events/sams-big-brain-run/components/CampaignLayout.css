@@ -144,6 +144,13 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
+/* Same breakpoint as the collapsed menu: above it, the header button is visible. */
+@media (min-width: 861px) {
+  .bbr-site-footer-donate {
+    display: none;
+  }
+}
+
 .bbr-site-footer-grid {
   max-width: 1200px;
   margin: 0 auto;
@@ -184,6 +191,28 @@
 .bbr-link-button:hover {
   color: #ffffff;
   text-decoration: underline;
+}
+
+.bbr-site-footer-legal {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 24px 32px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 32px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #a39b94;
+}
+.bbr-site-footer-legal span:last-child {
+  max-width: 62ch;
+}
+
+/* Anchored sections (footer links to /the-run#route etc.) clear the sticky header. */
+.bbr [id] {
+  scroll-margin-top: 80px;
 }
 
 .bbr-link-button {

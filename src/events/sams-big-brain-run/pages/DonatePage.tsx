@@ -8,11 +8,21 @@ import { Odometer } from "../components/Odometer";
 import { DocumentarySection } from "../sections/DocumentarySection";
 import { StatsGrid } from "../sections/StatsGrid";
 import { DonationFlow } from "../sections/DonationFlow";
+import { SponsorsSection } from "../sections/SponsorsSection";
 import { useCampaignModals } from "../context/campaignModals";
-import { useCampaignStats } from "../hooks/useCampaignStats";
+import { useCampaignStatsContext } from "../context/campaignStats";
+import { RunCountdown } from "../components/RunCountdown";
+import { ShareButtons } from "../components/ShareButtons";
 import { usePrefersReducedMotion } from "../hooks/motion";
 import { HERO_VIDEO_URL } from "../config";
-import { BBR_FACTS, BBR_REGISTRY_POINTS, BBR_WHY_SAM_RUNS } from "../data/content";
+import {
+  BBR_BEHIND_HIM,
+  BBR_FACTS,
+  BBR_MONEY,
+  BBR_REGISTRY_INTRO,
+  BBR_REGISTRY_POINTS,
+  BBR_WHY_SAM_RUNS,
+} from "../data/content";
 import samPortrait from "../../../assets/campaigns/bigBrainRun/sam-hero.jpeg";
 import samRunning from "../../../assets/campaigns/bigBrainRun/sam-running-hero.webp";
 import "./DonatePage.css";
@@ -26,8 +36,8 @@ export function DonatePage() {
 }
 
 function DonateContent() {
-  const stats = useCampaignStats();
-  const { openDonate, openStory } = useCampaignModals();
+  const stats = useCampaignStatsContext();
+  const { openDonate, openStory, openGeorgie } = useCampaignModals();
   const km = BBR_FACTS.distanceKm.toLocaleString("en-NZ");
   const reduced = usePrefersReducedMotion();
   const showVideo = Boolean(HERO_VIDEO_URL) && !reduced;
@@ -45,20 +55,26 @@ function DonateContent() {
         </div>
         <div className="bbr-wrap bbr-donate-hero-inner">
           <div className="bbr-donate-hero-copy bbr-stack">
+            <RunCountdown />
             <p className="bbr-donate-hero-eyebrow">
-              {BBR_FACTS.when} · {BBR_FACTS.start} to {BBR_FACTS.finish}
+              Starts {BBR_FACTS.startDate} · {BBR_FACTS.start} to {BBR_FACTS.finish}
             </p>
-            <h1 className="bbr-donate-hero-title">Back Sam.</h1>
+            <h1 className="bbr-donate-hero-title">
+              Back Sam.
+              <br />
+              Back the Run.
+            </h1>
             <p className="bbr-donate-hero-sub">
               {BBR_FACTS.ultras} ultramarathons in {BBR_FACTS.days} days.
               <br />
-              Every dollar goes to NANOS.
+              {BBR_MONEY.heroSub}
             </p>
             <p className="bbr-donate-hero-body">
-              Sam's running the length of the North Island to give New Zealand's brain tumour registry a running start.
+              Sam's running the length of the North Island to change brain cancer in New Zealand from terminal to
+              treatable.
             </p>
           </div>
-          <div className="bbr-donate-hero-card">
+          <div className="bbr-donate-hero-card" data-hides-donate-bar>
             <SupporterCard stats={stats} />
           </div>
         </div>
@@ -67,7 +83,7 @@ function DonateContent() {
       {/* WHY SAM RUNS */}
       <section className="bbr-section" aria-labelledby="bbr-why-title">
         <div className="bbr-wrap bbr-split">
-          <img className="bbr-why-photo" src={samPortrait} alt="Sam" loading="lazy" />
+          <img className="bbr-why-photo" src={samPortrait} alt="Sam smiling on a hilltop trail at sunset, with hiking poles and a running pack" loading="lazy" />
           <div className="bbr-stack">
             <p className="bbr-eyebrow">Why Sam runs</p>
             <h2 id="bbr-why-title" className="bbr-h2">
@@ -82,9 +98,9 @@ function DonateContent() {
               <button className="bbr-btn bbr-btn--dark" type="button" onClick={openStory}>
                 Sam's story <span className="bbr-arrow" aria-hidden="true">→</span>
               </button>
-              <Link className="bbr-btn bbr-btn--ghost" to={ROUTES.georgiesStory}>
+              <button className="bbr-btn bbr-btn--ghost" type="button" onClick={openGeorgie}>
                 Georgie's story <span className="bbr-arrow" aria-hidden="true">→</span>
-              </Link>
+              </button>
             </div>
           </div>
         </div>
@@ -99,15 +115,15 @@ function DonateContent() {
           </div>
           <div className="bbr-stat">
             <Odometer className="bbr-stat-value" value={String(BBR_FACTS.days)} />
-            <p className="bbr-stat-label">days in a row</p>
+            <p className="bbr-stat-label">consecutive days</p>
           </div>
           <div className="bbr-stat">
             <Odometer className="bbr-stat-value" value={`~${km}`} />
             <p className="bbr-stat-label">kilometres</p>
           </div>
           <div className="bbr-stat">
-            <Odometer className="bbr-stat-value" value="1" />
-            <p className="bbr-stat-label">family behind him</p>
+            <Odometer className="bbr-stat-value" value={BBR_BEHIND_HIM.value} />
+            <p className="bbr-stat-label">{BBR_BEHIND_HIM.label}</p>
           </div>
         </div>
       </section>
@@ -128,10 +144,7 @@ function DonateContent() {
           <div className="bbr-registry-panel">
             <div className="bbr-stack">
               <h3 className="bbr-h3">What your donation helps build</h3>
-              <p className="bbr-body">
-                NANOS, the New Zealand Aotearoa Neuro-Oncology Society, is working to develop a national brain tumour
-                registry: better information about people diagnosed here, brought together in one place.
-              </p>
+              <p className="bbr-body">{BBR_REGISTRY_INTRO}</p>
               <Link className="bbr-text-link" to={ROUTES.registry}>
                 More about the registry <span className="bbr-arrow" aria-hidden="true">→</span>
               </Link>
@@ -152,23 +165,32 @@ function DonateContent() {
       <MessagesWall messages={stats.recent} />
 
       {/* TAGLINE BAND + FINAL ASK */}
-      <section className="bbr-tagline-band" aria-labelledby="bbr-final-title">
+      <section className="bbr-tagline-band" aria-labelledby="bbr-final-title" data-hides-donate-bar>
         <div className="bbr-wrap bbr-stack bbr-center">
           <NoBrainer size="xl" as="h2" reveal />
           <p id="bbr-final-title">
-            Sam's running about {km} km. All you have to do is back him. Every donation goes to NANOS to help get the
-            registry moving.
+            Sam's running about {km} km. All you have to do is back him. {BBR_MONEY.finalAsk}
           </p>
           <div className="bbr-actions" style={{ justifyContent: "center" }}>
-            <button className="bbr-btn bbr-btn--white bbr-btn--lg" type="button" onClick={openDonate}>
+            <button
+              className="bbr-btn bbr-btn--white bbr-btn--lg"
+              type="button"
+              onClick={() => openDonate("final_cta")}
+            >
               Back Sam — donate
             </button>
+          </div>
+          <div className="bbr-final-share">
+            <p>Can&apos;t give right now? Sharing helps just as much.</p>
+            <ShareButtons location="final_cta" tone="dark" />
           </div>
           <Link className="bbr-final-faq" to={ROUTES.faq}>
             Questions about your donation? Read the FAQ
           </Link>
         </div>
       </section>
+
+      <SponsorsSection />
     </>
   );
 }

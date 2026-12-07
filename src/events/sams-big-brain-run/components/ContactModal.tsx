@@ -3,7 +3,7 @@ import { Modal } from "./Modal";
 import { CONTACT_EMAIL, CONTACT_FORM_URL } from "../config";
 import "./ContactModal.css";
 
-export type ContactTopic = "general" | "question" | "join" | "host" | "sponsor" | "media";
+export type ContactTopic = "general" | "question" | "host" | "sponsor" | "media";
 
 const TOPICS: Record<ContactTopic, { title: string; intro: string; label: string }> = {
   general: { title: "Get in touch", intro: "We'll get back to you as soon as we can.", label: "General" },
@@ -11,12 +11,6 @@ const TOPICS: Record<ContactTopic, { title: string; intro: string; label: string
     title: "Ask a question",
     intro: "Can't find what you're looking for in the FAQ? Ask us directly.",
     label: "Question",
-  },
-  join: {
-    title: "Join Sam for a stretch",
-    intro:
-      "To keep everyone safe on the road, only a small number of people will run with Sam, by arrangement. Tell us a little about yourself and which part of the route you're near.",
-    label: "Run with Sam",
   },
   host: {
     title: "Help the crew",
@@ -105,7 +99,7 @@ export function ContactModal({ isOpen, topic, onClose }: ContactModalProps) {
           <label htmlFor="bbr-c-email">Email</label>
           <input id="bbr-c-email" name="email" type="email" autoComplete="email" required maxLength={200} />
 
-          {(topic === "join" || topic === "host") && (
+          {topic === "host" && (
             <>
               <label htmlFor="bbr-c-location">Where are you on the route?</label>
               <input id="bbr-c-location" name="location" type="text" maxLength={120} placeholder="e.g. Taumarunui" />

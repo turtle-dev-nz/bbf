@@ -29,7 +29,7 @@ export function MessagesWall({ messages }: { messages: Supporter[] }) {
         ) : (
           <div className="bbr-placeholder bbr-messages-empty">
             <p>Leave Sam a message when you donate and it'll show up here.</p>
-            <button className="bbr-btn bbr-btn--sm" type="button" onClick={openDonate}>
+            <button className="bbr-btn bbr-btn--sm" type="button" onClick={() => openDonate("messages_wall")}>
               Back Sam
             </button>
           </div>

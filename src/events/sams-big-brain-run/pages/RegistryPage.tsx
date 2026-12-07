@@ -1,11 +1,9 @@
-import { Link } from "react-router-dom";
-import { ROUTES } from "../../../app/routes";
 import { CampaignLayout } from "../components/CampaignLayout";
 import { NoBrainer } from "../components/NoBrainer";
 import { StatsGrid } from "../sections/StatsGrid";
 import { DonationFlow } from "../sections/DonationFlow";
 import { useCampaignModals } from "../context/campaignModals";
-import { BBR_GEORGIE, BBR_REGISTRY_CARE, BBR_REGISTRY_WHAT_IF } from "../data/content";
+import { BBR_DONATION_ROUTES, BBR_GEORGIE, BBR_MONEY, BBR_REGISTRY_CARE, BBR_REGISTRY_WHAT_IF } from "../data/content";
 import georgieFamily from "../../../assets/campaigns/bigBrainRun/georgie-family.webp";
 import "./RegistryPage.css";
 
@@ -18,7 +16,7 @@ export function RegistryPage() {
 }
 
 function RegistryContent() {
-  const { openDonate } = useCampaignModals();
+  const { openDonate, openGeorgie } = useCampaignModals();
 
   return (
     <>
@@ -28,7 +26,7 @@ function RegistryContent() {
           <h1 className="bbr-h1">Give the registry a running start.</h1>
           <p className="bbr-lead">
             NANOS, the New Zealand Aotearoa Neuro-Oncology Society, is working to develop a national brain tumour
-            registry. Every dollar donated through Sam's run goes to that work.
+            registry. {BBR_MONEY.registryLead}
           </p>
         </div>
       </section>
@@ -93,9 +91,9 @@ function RegistryContent() {
             <figcaption className="bbr-body">
               Georgie, Sam's cousin, lives with glioblastoma in the UK. Her story is why the family asked what they could
               do here at home.{" "}
-              <Link className="bbr-text-link" to={ROUTES.georgiesStory}>
+              <button className="bbr-text-link" type="button" onClick={openGeorgie}>
                 Read her story <span className="bbr-arrow" aria-hidden="true">→</span>
-              </Link>
+              </button>
             </figcaption>
           </figure>
         </div>
@@ -106,7 +104,7 @@ function RegistryContent() {
           <div className="bbr-stack">
             <p className="bbr-eyebrow">Where your money goes</p>
             <h2 id="bbr-reg-flow" className="bbr-h3">
-              From your donation to the registry
+              {BBR_DONATION_ROUTES.length > 1 ? "Where your donation goes" : "From your donation to the registry"}
             </h2>
           </div>
           <DonationFlow />

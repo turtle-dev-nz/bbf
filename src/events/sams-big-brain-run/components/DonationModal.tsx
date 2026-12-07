@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Modal } from "./Modal";
-import { BBR_MONEY_LINE } from "../data/content";
+import { BBR_MONEY } from "../data/content";
 import { RAISELY_EMBED_URL } from "../config";
 import "./DonationModal.css";
 
@@ -31,7 +31,7 @@ export function DonationModal({ isOpen, onClose }: DonationModalProps) {
       flush
     >
       <p className="bbr-donate-note">
-        {BBR_MONEY_LINE}, via Brain Tumour Support NZ · Secure payment by Raisely
+        {BBR_MONEY.formNote} · Secure payment by Raisely
       </p>
       <div className="bbr-donate-frame-wrap">
         {!loaded && (

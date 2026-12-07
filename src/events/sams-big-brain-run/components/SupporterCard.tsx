@@ -1,13 +1,13 @@
 import { useCampaignModals } from "../context/campaignModals";
-import { supporterKey, timeAgo, type CampaignStats } from "../hooks/useCampaignStats";
+import { supporterKey, timeAgo, type CampaignStatsState } from "../hooks/useCampaignStats";
 import { usePrefersReducedMotion } from "../hooks/motion";
 import { useFlipList } from "../hooks/useFlipList";
 import { Odometer } from "./Odometer";
-import { BBR_MONEY_LINE } from "../data/content";
+import { BBR_MONEY, BBR_MONEY_LINE } from "../data/content";
 import "./SupporterCard.css";
 
 interface SupporterCardProps {
-  stats: CampaignStats & { isLoading: boolean; failed: boolean };
+  stats: CampaignStatsState;
 }
 
 const fmt = (n: number) => "$" + Math.round(n).toLocaleString("en-NZ");
@@ -41,7 +41,10 @@ export function SupporterCard({ stats }: SupporterCardProps) {
         </div>
       ) : (
         <div className="bbr-supporters-count">
-          <span className="bbr-supporters-label">Be one of the first to back Sam</span>
+          {/* No supporter count from the stats feed: only say "be one of the first" if nothing's been raised. */}
+          <span className="bbr-supporters-label">
+            {stats.total > 0 ? "Join the people backing Sam" : "Be one of the first to back Sam"}
+          </span>
         </div>
       )}
 
@@ -63,11 +66,11 @@ export function SupporterCard({ stats }: SupporterCardProps) {
 
       {!stats.isLoading && !stats.failed && stats.total > 0 && (
         <p className="bbr-supporters-total">
-          <strong>{fmt(stats.total)}</strong> raised for NANOS so far
+          <strong>{fmt(stats.total)}</strong> {BBR_MONEY.raisedLabel}
         </p>
       )}
 
-      <button className="bbr-btn bbr-btn--lg bbr-btn--block" type="button" onClick={openDonate}>
+      <button className="bbr-btn bbr-btn--lg bbr-btn--block" type="button" onClick={() => openDonate("hero_card")}>
         Back Sam — donate
       </button>
       <p className="bbr-supporters-note">{BBR_MONEY_LINE} · Secure payment via Raisely</p>

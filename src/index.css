@@ -8,6 +8,11 @@ body,
   min-height: 100%;
 }
 
+/* Keep the scrollbar's space reserved, so locking scroll for a modal doesn't shift the page sideways. */
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   margin: 0;
   font-family: var(--font-sans);

@@ -1,0 +1,255 @@
+/* ── Long-read modal (Sam's story, Georgie's story) ── */
+
+.bbr-read-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  background: rgba(10, 16, 20, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: bbr-read-fade 0.2s ease both;
+}
+
+/* Phones: edge to edge, so the whole screen is for reading. */
+.bbr-read-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  background: var(--bbr-modal-bg);
+  color: var(--bbr-modal-text);
+  outline: none;
+  overflow: hidden;
+  animation: bbr-read-rise 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Tablets and up: a tall centred panel, with the page dimmed around it (click outside to close). */
+@media (min-width: 768px) {
+  .bbr-read-backdrop {
+    padding: 32px 24px;
+  }
+  .bbr-read-panel {
+    width: min(880px, 100%);
+    height: auto;
+    max-height: calc(100dvh - 64px);
+    border-radius: 16px;
+    border: 1px solid rgba(245, 240, 235, 0.12);
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.45);
+  }
+}
+
+.bbr-read-bar {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px 10px 24px;
+  border-bottom: 1px solid rgba(245, 240, 235, 0.08);
+}
+
+.bbr-read-label {
+  font-family: var(--bbr-font-display);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(245, 240, 235, 0.6);
+}
+
+.bbr-read-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--bbr-modal-text);
+  font-family: var(--bbr-font-display);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.bbr-read-close:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+.bbr-read-close:focus-visible {
+  outline: 3px solid var(--bbr-accent-lt);
+  outline-offset: 2px;
+}
+
+/* Reading progress along the bottom edge of the bar. */
+.bbr-read-progress {
+  --progress: 0;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--bbr-accent-lt);
+  transform: scaleX(var(--progress));
+  transform-origin: left;
+}
+
+.bbr-read-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 36px 22px calc(56px + env(safe-area-inset-bottom));
+  scrollbar-width: thin;
+  scrollbar-color: rgba(245, 240, 235, 0.28) transparent;
+}
+@media (min-width: 768px) {
+  .bbr-read-body {
+    padding: 56px 48px 64px;
+  }
+}
+
+/* ~65 characters a line at body size: comfortable for long passages. */
+.bbr-read-content {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+/* ── Typography for the stories ── */
+
+.bbr-read-eyebrow {
+  margin: 0 0 12px;
+  font-family: var(--bbr-font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--bbr-accent-lt);
+}
+
+.bbr-read-title {
+  margin: 0 0 28px;
+  font-family: var(--bbr-font-display);
+  font-weight: 800;
+  font-size: clamp(2.6rem, 8vw, 4.25rem);
+  line-height: 0.9;
+  text-transform: uppercase;
+  color: var(--bbr-modal-text);
+}
+
+.bbr-read-note {
+  margin: 0 0 28px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: rgba(245, 240, 235, 0.78);
+}
+
+.bbr-read-quote {
+  margin: 0 0 32px;
+  padding: 18px 18px 18px 20px;
+  border-left: 3px solid var(--bbr-accent-lt);
+  border-radius: 0 10px 10px 0;
+  background: rgba(224, 115, 62, 0.1);
+  font-family: var(--bbr-font-display);
+  font-size: clamp(1.15rem, 3.4vw, 1.35rem);
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1.35;
+  color: var(--bbr-modal-text);
+}
+.bbr-read-text + .bbr-read-quote {
+  margin-top: 8px;
+}
+
+.bbr-read-figure {
+  margin: 0 0 32px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.bbr-read-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 320px;
+  object-fit: cover;
+}
+@media (min-width: 768px) {
+  .bbr-read-figure img {
+    max-height: 440px;
+  }
+}
+
+.bbr-read-text p {
+  margin: 0 0 1.25em;
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: rgba(245, 240, 235, 0.82);
+}
+
+.bbr-read-aside {
+  margin: 36px 0 0;
+  padding: 22px;
+  border: 1px solid rgba(245, 240, 235, 0.12);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.bbr-read-aside p {
+  margin: 0 0 14px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: rgba(245, 240, 235, 0.72);
+}
+
+.bbr-read-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--bbr-font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f3a57c;
+  cursor: pointer;
+}
+.bbr-read-link:hover {
+  color: #ffffff;
+}
+
+.bbr-read-footer {
+  margin-top: 36px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@keyframes bbr-read-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bbr-read-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bbr-read-backdrop,
+  .bbr-read-panel {
+    animation: none;
+  }
+}

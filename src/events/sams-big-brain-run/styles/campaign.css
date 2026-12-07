@@ -187,7 +187,8 @@
 .bbr-btn--ghost:hover {
   background: rgba(31, 42, 51, 0.06);
 }
-.bbr-section--dark .bbr-btn--ghost:hover {
+.bbr-section--dark .bbr-btn--ghost:hover,
+.bbr-page-hero .bbr-btn--ghost:hover {
   background: rgba(255, 255, 255, 0.08);
 }
 .bbr-btn--white {
@@ -209,6 +210,15 @@
   color: var(--bbr-accent-strong);
   font-weight: 600;
   text-decoration: none;
+}
+/* Same look when it's a button (opens a modal rather than navigating). */
+button.bbr-text-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
 .bbr-text-link:hover {
   text-decoration: underline;

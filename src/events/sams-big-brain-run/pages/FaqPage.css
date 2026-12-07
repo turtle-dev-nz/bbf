@@ -34,8 +34,11 @@
   transform: rotate(45deg);
 }
 
+/* Padding, not margin: a bottom margin collapses out of the animated ::details-content box,
+   so it isn't counted while the height animates and then snaps in at the end. */
 .bbr-faq details p {
-  margin: 0 0 22px;
+  margin: 0;
+  padding-bottom: 22px;
   max-width: 64ch;
   font-size: 1.05rem;
   line-height: 1.65;

@@ -1,0 +1,87 @@
+.bbr-partner {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+.bbr-partner p {
+  margin: 0;
+}
+
+.bbr-partner-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.bbr-partner-logo {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(31, 42, 51, 0.1);
+  background: #ffffff;
+}
+.bbr-partner-name {
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+.bbr-partner-role {
+  padding: 14px 16px;
+  border-left: 3px solid var(--modal-accent);
+  border-radius: 0 10px 10px 0;
+  background: rgba(176, 78, 36, 0.07);
+}
+.bbr-partner-role span {
+  display: block;
+  margin-bottom: 4px;
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--modal-accent);
+}
+
+.bbr-partner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-top: 6px;
+}
+
+.bbr-partner-donate {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--modal-accent);
+  color: #ffffff;
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.bbr-partner-donate:hover {
+  background: #8a3c1b;
+}
+
+.bbr-partner-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--modal-muted);
+}
+.bbr-partner-link:hover {
+  color: var(--modal-text);
+}

@@ -1,13 +1,16 @@
 import cactusLogo from "../../../assets/campaigns/bigBrainRun/sponsors/cactus-logo-horz.avif";
 import drymaxLogo from "../../../assets/campaigns/bigBrainRun/sponsors/drymax_logo_hi-res-scaled.webp";
-import garminLogo from "../../../assets/campaigns/bigBrainRun/sponsors/garmin-logo-black.png";
+import garminLogo from "../../../assets/campaigns/bigBrainRun/sponsors/garmin-logo-black.webp";
 import icebreakerLogo from "../../../assets/campaigns/bigBrainRun/sponsors/icebreaker-MTN-Logo-Black (1).avif";
-import mizunoLogo from "../../../assets/campaigns/bigBrainRun/sponsors/mizuno-logo.png";
-import shoeClinicLogo from "../../../assets/campaigns/bigBrainRun/sponsors/shoe-clinic-diamond-logo-round.webp";
+import mizunoLogo from "../../../assets/campaigns/bigBrainRun/sponsors/mizuno-logo.webp";
+import shoeClinicLogo from "../../../assets/campaigns/bigBrainRun/sponsors/shoe-clinic-logo.webp";
 import vwLogo from "../../../assets/campaigns/bigBrainRun/sponsors/vw-logo.png";
-import neversecondLogo from "../../../assets/campaigns/bigBrainRun/sponsors/nvr2nd_02_Black.png";
-import southlandLogo from "../../../assets/campaigns/bigBrainRun/sponsors/sourthland-logo.jpg";
-import { ROUTE_TOTAL_KM_ROUNDED } from "./route";
+import neversecondLogo from "../../../assets/campaigns/bigBrainRun/sponsors/nvr2nd-logo.webp";
+import southlandLogo from "../../../assets/campaigns/bigBrainRun/sponsors/southland-logo.webp";
+import btsLogo from "../../../assets/campaigns/bigBrainRun/sponsors/brain-tumour-support-logo.png";
+import nanosLogo from "../../../assets/campaigns/bigBrainRun/sponsors/nanos-logo.webp";
+import badgeLogo from "../../../assets/campaigns/bigBrainRun/sams-bigbrainrun27-badge-ochre.webp";
+import { SPLIT_DONATIONS_ON } from "../config";
 
 /* ─────────────────────────────────────────
    Core facts and lines used across pages
@@ -18,38 +21,165 @@ export const BBR_TAGLINE = "It's a no-brainer.";
 export const BBR_FACTS = {
   days: 25,
   ultras: 25,
-  distanceKm: ROUTE_TOTAL_KM_ROUNDED,
+  /**
+   * Headline distance, as confirmed by the organisers (Nov 2026). The draft stage list in
+   * route.ts currently adds up to less than this; update it when the final route is confirmed.
+   */
+  distanceKm: 1250,
   start: "Cape Reinga",
   finish: "Wellington",
   when: "January 2027",
+  startDate: "16 January 2027",
 } as const;
 
-export const BBR_MONEY_LINE = "100% of donations go to NANOS";
-
-/** How a donation travels. Shown wherever donors might ask "who handles my money?". */
-export const BBR_DONATION_FLOW = [
-  { id: "raisely", name: "Raisely", role: "Secure online payment", href: undefined },
-  {
-    id: "bts",
-    name: "Brain Tumour Support NZ",
-    role: "Receives and manages the funds",
-    href: "https://www.braintumoursupport.org.nz",
-  },
-  { id: "nanos", name: "NANOS", role: "Receives every dollar for the registry", href: "https://www.nanos.co.nz" },
-] as const;
+/** The fourth figure in the stats bars: who is behind Sam. */
+export const BBR_BEHIND_HIM = { value: "1", label: "global whānau behind him" } as const;
 
 /* ─────────────────────────────────────────
-   Why Sam runs (approved wording from the live site, lightly reframed)
+   Where the money goes. Wording depends on SPLIT_DONATIONS_ON (config.ts): with it on, donors
+   can give to NANOS, to the campaign, or both, so nothing may say "100% goes to NANOS".
+───────────────────────────────────────── */
+
+const SPLIT = SPLIT_DONATIONS_ON;
+
+export const BBR_MONEY = SPLIT
+  ? {
+      /** Short line: footer, under donate buttons. */
+      line: "Give to NANOS, the campaign, or both",
+      heroSub: "Give to NANOS for brain cancer research, or help fund the run.",
+      finalAsk:
+        "Your donation can go to NANOS to help get the registry moving, to the campaign that makes the run happen, or both.",
+      /** Above the Raisely form. */
+      formNote: "Choose NANOS, the campaign or both on the form",
+      raisedLabel: "raised so far",
+      registryLead: "Every dollar given to NANOS through Sam's run goes to that work.",
+      metaSentence: "Give to NANOS, the campaign, or both.",
+    }
+  : {
+      line: "100% of donations go to NANOS",
+      heroSub: "Every dollar goes to NANOS for brain cancer research.",
+      finalAsk: "Every donation goes to NANOS to help get the registry moving.",
+      formNote: "100% of donations go to NANOS, via Brain Tumour Support NZ",
+      raisedLabel: "raised for NANOS so far",
+      registryLead: "Every dollar donated through Sam's run goes to that work.",
+      metaSentence: "100% of donations go to NANOS.",
+    };
+
+/** Kept for existing imports: the short money line. */
+export const BBR_MONEY_LINE = BBR_MONEY.line;
+
+/** The second route, shown when SPLIT_DONATIONS_ON: money for the run itself. */
+export const BBR_CAMPAIGN_FUND = {
+  label: "Help fund the campaign",
+  name: "Sam's Big Brain Run campaign",
+  role: "Pays for the run itself: the support crew, filming the documentary, the people on the road, fuel and whatever else the crew needs.",
+  logoSrc: badgeLogo,
+} as const;
+
+/** Who owns the site, for the footer's legal line. Add the NZBN when it's confirmed. */
+export const BBR_SITE_OWNER = { name: "Big Brain Foundation Ltd", nzbn: "" } as const;
+
+export type PartnerId = "bts" | "nanos";
+
+/**
+ * The two organisations a donation passes through. Shown in a pop-up rather than linking away,
+ * so visitors stay on Sam's page; each pop-up links to the partner's own site.
+ */
+export const BBR_PARTNERS: Record<
+  PartnerId,
+  { name: string; shortName: string; logoSrc: string; href: string; hrefLabel: string; about: string[]; role: string }
+> = {
+  nanos: {
+    name: "New Zealand Aotearoa Neuro-Oncology Society",
+    shortName: "NANOS",
+    logoSrc: nanosLogo,
+    href: "https://www.nanos.co.nz",
+    hrefLabel: "nanos.co.nz",
+    about: [
+      "NANOS is a national society that brings together brain tumour clinicians, researchers, patients and patient support groups. It was launched in 2023 to improve brain tumour care and research in Aotearoa.",
+      "NANOS is working to develop a National Brain Tumour Registry: consistent, connected information about people diagnosed with brain tumours in New Zealand.",
+    ],
+    role: SPLIT
+      ? "Receives every dollar given to NANOS through Sam's run, for the National Brain Tumour Registry."
+      : "Receives every dollar donated through Sam's run, for the National Brain Tumour Registry.",
+  },
+  bts: {
+    name: "Brain Tumour Support NZ",
+    shortName: "Brain Tumour Support NZ",
+    logoSrc: btsLogo,
+    href: "https://www.braintumoursupport.org.nz",
+    hrefLabel: "braintumoursupport.org.nz",
+    about: [
+      "Brain Tumour Support NZ is a registered New Zealand charity that supports people with brain tumours and their whānau.",
+    ],
+    role: SPLIT
+      ? "Our registered charity partner. It receives and manages the donations given to NANOS, then passes them on for the registry."
+      : "Our registered charity partner. It receives and manages the donations, then passes them to NANOS for the registry.",
+  },
+};
+
+export type FlowStep = { id: string; name: string; role: string; partner?: PartnerId; logoSrc?: string };
+
+/** Every donation starts here. */
+export const BBR_FLOW_START: FlowStep = { id: "raisely", name: "Raisely", role: "Secure online payment" };
+
+/**
+ * Where a donation goes after Raisely. One route (NANOS) normally; two when SPLIT_DONATIONS_ON.
+ * Shown wherever donors might ask "who handles my money?".
+ */
+export const BBR_DONATION_ROUTES: { id: string; label: string; steps: FlowStep[] }[] = [
+  {
+    id: "nanos",
+    label: "Give to NANOS",
+    steps: [
+      {
+        id: "bts",
+        name: "Brain Tumour Support NZ",
+        role: "Our registered charity partner receives and manages the funds.",
+        partner: "bts",
+      },
+      {
+        id: "nanos",
+        name: "The New Zealand Aotearoa Neuro-Oncology Society (NANOS)",
+        role: "Receives every dollar for the National Brain Tumour Registry.",
+        partner: "nanos",
+      },
+    ],
+  },
+  ...(SPLIT
+    ? [
+        {
+          id: "campaign",
+          label: BBR_CAMPAIGN_FUND.label,
+          steps: [
+            {
+              id: "campaign",
+              name: BBR_CAMPAIGN_FUND.name,
+              role: BBR_CAMPAIGN_FUND.role,
+              logoSrc: BBR_CAMPAIGN_FUND.logoSrc,
+            },
+          ],
+        },
+      ]
+    : []),
+];
+
+/* ─────────────────────────────────────────
+   Why Sam runs (approved wording from the live site, restructured per organiser notes)
 ───────────────────────────────────────── */
 
 export const BBR_WHY_SAM_RUNS = {
   heading: "He started running for himself. Now he's running for all of us.",
   paragraphs: [
-    "After facing his own mental health struggles, Sam realised life was too short to stand still. He chose to push himself beyond his limits, challenging both his mind and body, and to dedicate that journey to making a difference for others.",
-    "Then his cousin Georgie, in the UK, was diagnosed with brain cancer. The family asked what they could do to help people affected by brain cancer here in New Zealand.",
-    "So Sam chose to run, with the whole family behind him.",
+    "After facing his own mental health struggles, Sam realised life was too short to stand still. He chose to push himself beyond his limits, challenging both his mind and body.",
+    "Then his cousin Georgie, in the UK, was diagnosed with brain cancer. Treatment for brain cancer has barely changed in decades, and better outcomes depend on better research. The family asked what they could do to help people affected by brain cancer here in New Zealand.",
+    "So Sam chose to run, and to dedicate that journey to making a difference for others.",
   ],
 } as const;
+
+/** Intro to the registry panel on the donate page. */
+export const BBR_REGISTRY_INTRO =
+  "NANOS, the New Zealand Aotearoa Neuro-Oncology Society, is working to develop a national brain tumour registry. Currently, New Zealand lacks the basic data to understand brain tumour patients' conditions, treatment and experience. Building a dedicated database to understand New Zealanders diagnosed with brain tumours will unlock enormous potential.";
 
 /** Sam's full story, in his own words (StoryModal). */
 export const BBR_STORY = {
@@ -58,7 +188,7 @@ export const BBR_STORY = {
     "I'm Sam Saunt-Lord, 20 years old from Wellington. In January 2027, I will run 25 consecutive ultra-marathons down New Zealand's North Island to raise awareness and support for brain cancer research.",
     "I'm inspired by my cousin Georgie, who lives in the UK and was diagnosed with glioblastoma, the most aggressive form of brain cancer. I'm running to support NANOS's work to develop a national brain tumour registry here in Aotearoa.",
     "Along the way, I'll be sharing kōrero with patients, whānau, caregivers, clinicians and researchers whose lives have been touched by this disease.",
-    "A documentary is being made and filming has started. It will follow the physical challenge of running around 1,200 kilometres in 25 days, and the human stories of resilience, determination, hope and courage in the brain cancer community of Aotearoa.",
+    "A documentary is being made and filming has started. It will follow the physical challenge of running around 1,250 kilometres in 25 days, and the human stories of resilience, determination, hope and courage in the brain cancer community of Aotearoa.",
     "This run will push me to the edge of my physical and emotional limits: fatigue, injury, weather and the relentless demands of consecutive ultra-marathons.",
     "But this is about far more than running. It is a story about Kiwis coming together, about bravery in the face of adversity, and about finding hope when the odds seem overwhelming.",
   ],
@@ -102,10 +232,10 @@ export const BBR_STATS: SourcedStat[] = [
     href: "https://www.braintumoursupport.org.nz/ten-facts",
   },
   {
-    value: "42%",
-    label: "of cancer deaths in New Zealand children aged 14 and under",
-    source: "Brain Tumour Support NZ",
-    href: "https://www.braintumoursupport.org.nz/ten-facts",
+    value: "64%",
+    label: "of childhood cancer deaths in New Zealand were due to brain cancer, between 2010 and 2019",
+    source: "Child Cancer Network",
+    href: "https://www.childcancernetwork.org.nz",
   },
   {
     value: "2,400+",
@@ -152,17 +282,30 @@ export const BBR_REGISTRY_CARE = [
 ───────────────────────────────────────── */
 
 export const BBR_FAQS = [
-  {
-    q: "Where does my donation go?",
-    a: "100% of donations made through this site go to NANOS, the New Zealand Aotearoa Neuro-Oncology Society, to support its work developing a national brain tumour registry. Payments are processed securely by Raisely and received by Brain Tumour Support NZ, which manages the funds and passes them on to NANOS. [Confirm: Raisely fees and who issues receipts.]",
-  },
+  SPLIT
+    ? {
+        q: "Where does my donation go?",
+        a: "You choose on the donation form. You can give to NANOS, the New Zealand Aotearoa Neuro-Oncology Society, to support its work developing a national brain tumour registry; to the campaign, which pays for the run itself; or split your donation between the two. Every dollar given to NANOS goes to NANOS: payments are processed securely by Raisely and received by Brain Tumour Support NZ, which manages the funds and passes them on. [Confirm: Raisely fees and who issues receipts.]",
+      }
+    : {
+        q: "Where does my donation go?",
+        a: "100% of donations made through this site go to NANOS, the New Zealand Aotearoa Neuro-Oncology Society, to support its work developing a national brain tumour registry. Payments are processed securely by Raisely and received by Brain Tumour Support NZ, which manages the funds and passes them on to NANOS. [Confirm: Raisely fees and who issues receipts.]",
+      },
+  ...(SPLIT
+    ? [
+        {
+          q: "What does funding the campaign pay for?",
+          a: "The run itself: the support crew, filming the documentary, the people on the road with Sam, fuel, and whatever else the crew needs to get Sam from Cape Reinga to Wellington.",
+        },
+      ]
+    : []),
   {
     q: "Does Sam have brain cancer?",
     a: "No. Sam's cousin Georgie, who lives in the UK, has brain cancer. Her experience inspired the family to ask what they could do to help people affected by brain cancer here in New Zealand.",
   },
   {
     q: "Where does Brain Tumour Support NZ fit in?",
-    a: "Brain Tumour Support NZ is a New Zealand charity that supports people with brain tumours and their whānau. For Sam's run it receives and manages the donations, then passes them to NANOS for the registry work.",
+    a: `Brain Tumour Support NZ is a New Zealand charity that supports people with brain tumours and their whānau. For Sam's run it receives and manages ${SPLIT ? "the donations given to NANOS" : "the donations"}, then passes them to NANOS for the registry work.`,
   },
   {
     q: "Who are NANOS?",
@@ -183,7 +326,7 @@ export const BBR_FAQS = [
   { q: "Is my donation tax-deductible?", a: "[Confirm with NANOS.]" },
   {
     q: "Can I run with Sam?",
-    a: "To keep everyone safe on the road, only a small number of people will join Sam on the run, by arrangement. If you'd like to be considered, get in touch. You can always cheer from the roadside.",
+    a: "Sam runs with his support crew only, so we're not able to have members of the public join him on the road. You can still cheer from the roadside as he comes through your town, or back him with a donation.",
   },
 ] as const;
 
@@ -208,7 +351,7 @@ export const BBR_SPONSORS = [
   { name: "Southland", logoSrc: southlandLogo, link: "https://www.locatorbeacons.co.nz/" },
 ] as const;
 
-/** Crew placeholders until names and photos are confirmed. */
+/** Crew placeholders until names and photos are confirmed. Hidden until SHOW_CREW is on (config.ts). */
 export const BBR_CREW = [
   { name: "[Name]", role: "Director", bio: "[One line on who they are]" },
   { name: "[Name]", role: "Camera", bio: "[One line]" },

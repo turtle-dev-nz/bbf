@@ -1,0 +1,44 @@
+.bbr-countdown {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-family: var(--bbr-font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+/* On photos and dark sections */
+.bbr-countdown--dark {
+  background: rgba(176, 78, 36, 0.92);
+  color: #ffffff;
+}
+/* On cream/white sections */
+.bbr-countdown--light {
+  background: rgba(176, 78, 36, 0.1);
+  color: var(--bbr-accent-strong);
+}
+
+/* Pulsing dot while the run is on. */
+.bbr-countdown-live {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: bbr-countdown-pulse 1.6s ease-in-out infinite;
+}
+@keyframes bbr-countdown-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bbr-countdown-live {
+    animation: none;
+  }
+}

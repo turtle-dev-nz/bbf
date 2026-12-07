@@ -59,8 +59,9 @@
   margin: 0;
   font-family: var(--bbr-font-display);
   font-weight: 800;
-  font-size: clamp(4.2rem, 11vw, 8rem);
-  line-height: 0.85;
+  /* Two lines ("Back Sam. / Back the Run."): the min keeps the longer line on one row at 360px. */
+  font-size: clamp(3.3rem, 10vw, 7.2rem);
+  line-height: 0.88;
   text-transform: uppercase;
 }
 
@@ -132,6 +133,21 @@
 }
 
 /* ── Final ask ── */
+.bbr-final-share {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+.bbr-final-share p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.bbr-final-share .bbr-share {
+  justify-content: center;
+}
+
 .bbr-final-faq {
   color: #fbe9df;
   font-size: 0.95rem;
