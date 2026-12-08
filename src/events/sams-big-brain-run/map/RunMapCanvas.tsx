@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   Map as MapLibreMap,
   Marker,
+  NavigationControl,
   setWorkerUrl,
   type GeoJSONSource,
   type PaddingOptions,
@@ -16,6 +17,7 @@ import {
   TERRAIN_EXAGGERATION_DAY,
   TERRAIN_SOURCE,
 } from "./mapStyle";
+import { attachOrbitControls } from "./orbitControls";
 import { BOUNDS, STAGES, linesUpTo, pointAtKm, stageByDay, type LngLat, type TrackStage } from "./routeGeometry";
 import type { MapView, MarkerMode } from "./mapTypes";
 
@@ -48,18 +50,36 @@ type Props = {
   onFail: () => void;
 };
 
+/** How far the camera may wander: New Zealand and a margin of sea, no further. */
 const NZ_BOUNDS: [LngLat, LngLat] = [
-  [158, -52],
-  [188, -28],
+  [161, -50],
+  [185, -31],
 ];
+const MIN_ZOOM = 4;
+const MAX_ZOOM = 16.5;
+/** Low camera: close-ups sit at 65 to 70 degrees of tilt, with a little room beyond. */
+const MAX_PITCH = 72;
+/** Closest a day close-up frames itself, and the zoom for following Sam (full screen / inline) */
+const DAY_MAX_ZOOM = 15;
+const FOLLOW_ZOOM = 13;
+const FOLLOW_ZOOM_INLINE = 10.4;
 
 const SRC_PLANNED = "bbr-planned";
 const SRC_DONE = "bbr-done";
 const SRC_TOWNS = "bbr-towns";
 const SRC_FOCUS = "bbr-focus";
 
-/** Tilt for a day close-up: steep enough to show the climbs, not so steep the far end vanishes. */
-const DAY_PITCH = 62;
+/** Tilt for a day close-up and for following Sam: low, so the climbs read as hills. */
+const DAY_PITCH = 66;
+const FOLLOW_PITCH = 65;
+const FOLLOW_PITCH_INLINE = 50;
+/** Tilt the 3D toggle sets while exploring freely */
+const FREE_PITCH = 65;
+/** "Whole route" and the zoom-out button frame all of the North Island, not just the route. */
+const NORTH_ISLAND: [LngLat, LngLat] = [
+  [172.6, -41.65],
+  [178.6, -34.38],
+];
 
 /** Compass bearing in degrees from a to b (0 = north, 90 = east). */
 function bearingDeg(a: LngLat, b: LngLat): number {
@@ -151,9 +171,11 @@ function townData(progressKm: number) {
 
 function addRouteLayers(map: MapLibreMap, progressKm: number) {
   // Under the place labels, so town names stay readable over the line.
-  const beforeId = map.getStyle().layers.find((l) => l.type === "symbol" && l.id.startsWith("label_"))?.id;
-  const width = (a: number, b: number) => ["interpolate", ["linear"], ["zoom"], 5, a, 12, b] as never;
+  const beforeId = map.getLayer("label_water") ? "label_water" : undefined;
+  const width = (a: number, b: number) => ["interpolate", ["linear"], ["zoom"], 5, a, 12, b, 16, b * 1.6] as never;
   const round = { "line-cap": "round", "line-join": "round" } as const;
+  const line = (id: string, source: string, paint: Record<string, unknown>, layout: object = round) =>
+    map.addLayer({ id, type: "line", source, layout, paint } as never, beforeId);
 
   map.addSource(SRC_PLANNED, { type: "geojson", data: plannedData() });
   map.addSource("bbr-gaps", { type: "geojson", data: gapData() });
@@ -161,77 +183,21 @@ function addRouteLayers(map: MapLibreMap, progressKm: number) {
   map.addSource(SRC_TOWNS, { type: "geojson", data: townData(progressKm) });
   map.addSource(SRC_FOCUS, { type: "geojson", data: focusData(null) });
 
-  map.addLayer(
-    {
-      id: "bbr-gaps",
-      type: "line",
-      source: "bbr-gaps",
-      layout: round,
-      paint: { "line-color": C.ink, "line-opacity": 0.45, "line-width": 1.5, "line-dasharray": [0.1, 2.5] },
-    },
-    beforeId,
+  // Still to run: navy dashes on a soft white edge, so they hold up over bush and hillshade.
+  line("bbr-gaps", "bbr-gaps", { "line-color": C.navy, "line-opacity": 0.6, "line-width": 1.6, "line-dasharray": [0.1, 2.5] });
+  line("bbr-planned-casing", SRC_PLANNED, { "line-color": C.white, "line-opacity": 0.75, "line-width": width(3.4, 5) });
+  line(
+    "bbr-planned",
+    SRC_PLANNED,
+    { "line-color": C.navy, "line-opacity": 0.8, "line-width": width(1.6, 2.6), "line-dasharray": [2, 1.6] },
+    { "line-join": "round" },
   );
-  map.addLayer(
-    {
-      id: "bbr-planned",
-      type: "line",
-      source: SRC_PLANNED,
-      layout: { "line-join": "round" },
-      paint: { "line-color": C.ink, "line-opacity": 0.6, "line-width": width(1.6, 2.4), "line-dasharray": [1.8, 1.5] },
-    },
-    beforeId,
-  );
-  // The selected day: a white glow under the line, so the stage stands out from the rest of the route.
-  map.addLayer(
-    {
-      id: "bbr-focus-glow",
-      type: "line",
-      source: SRC_FOCUS,
-      layout: round,
-      paint: { "line-color": "#ffffff", "line-opacity": 0.28, "line-width": width(10, 20), "line-blur": 7 },
-    },
-    beforeId,
-  );
-  map.addLayer(
-    {
-      id: "bbr-focus",
-      type: "line",
-      source: SRC_FOCUS,
-      layout: round,
-      paint: { "line-color": "#ffffff", "line-opacity": 0.9, "line-width": width(2.4, 3.6) },
-    },
-    beforeId,
-  );
-  map.addLayer(
-    {
-      id: "bbr-done-glow",
-      type: "line",
-      source: SRC_DONE,
-      layout: round,
-      paint: { "line-color": C.accent, "line-opacity": 0.55, "line-width": width(12, 22), "line-blur": 9 },
-    },
-    beforeId,
-  );
-  map.addLayer(
-    {
-      id: "bbr-done-casing",
-      type: "line",
-      source: SRC_DONE,
-      layout: round,
-      paint: { "line-color": C.dark, "line-width": width(5.5, 9) },
-    },
-    beforeId,
-  );
-  map.addLayer(
-    {
-      id: "bbr-done",
-      type: "line",
-      source: SRC_DONE,
-      layout: round,
-      paint: { "line-color": C.accentLight, "line-width": width(3.4, 6) },
-    },
-    beforeId,
-  );
+  // Run so far: bold orange with a white edge, the strongest thing on the map.
+  line("bbr-done-casing", SRC_DONE, { "line-color": C.white, "line-width": width(6, 10) });
+  line("bbr-done", SRC_DONE, { "line-color": C.accent, "line-width": width(3.6, 6.4) });
+  // The picked day: orange too, over the rest of the run (which dims while a day is picked).
+  line("bbr-focus-casing", SRC_FOCUS, { "line-color": C.white, "line-width": width(6.5, 11) });
+  line("bbr-focus", SRC_FOCUS, { "line-color": C.accent, "line-width": width(4, 7) });
 
   const isEnd = ["in", ["get", "kind"], ["literal", ["start", "finish"]]] as never;
   const done = ["get", "done"] as never;
@@ -243,11 +209,12 @@ function addRouteLayers(map: MapLibreMap, progressKm: number) {
     paint: {
       "circle-radius": ["interpolate", ["linear"], ["zoom"], 4.5, 8, 7, 15, 12, 19],
       "circle-color": C.accentLight,
-      "circle-opacity": 0.28,
+      "circle-opacity": 0.25,
       "circle-stroke-color": C.accent,
-      "circle-stroke-width": 2,
+      "circle-stroke-width": 2.5,
     },
   });
+  // Days not reached yet: white with a navy ring and number. Done: filled orange, white number.
   map.addLayer({
     id: "bbr-towns",
     type: "circle",
@@ -255,9 +222,9 @@ function addRouteLayers(map: MapLibreMap, progressKm: number) {
     filter: ["!", isEnd],
     paint: {
       "circle-radius": ["interpolate", ["linear"], ["zoom"], 4.5, 2.6, 5.6, 5.5, 7, 9, 12, 12],
-      "circle-color": ["case", done, C.accent, C.dark],
-      "circle-stroke-color": C.ink,
-      "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 4.5, 1, 7, 1.8],
+      "circle-color": ["case", done, C.accent, C.white],
+      "circle-stroke-color": ["case", done, C.white, C.navy],
+      "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 4.5, 1, 7, 2],
     },
   });
   map.addLayer({
@@ -267,25 +234,29 @@ function addRouteLayers(map: MapLibreMap, progressKm: number) {
     filter: isEnd,
     paint: {
       "circle-radius": ["interpolate", ["linear"], ["zoom"], 4.5, 5.5, 7, 10, 12, 13],
-      "circle-color": ["case", ["==", ["get", "kind"], "finish"], ["case", done, C.accent, C.dark], C.dark],
-      "circle-stroke-color": C.ink,
+      "circle-color": ["case", done, C.accent, C.navy],
+      "circle-stroke-color": C.white,
       "circle-stroke-width": 2.5,
     },
   });
+  // Day numbers. Every marker gets one (hidden on the start and finish, and below z5.4) so each
+  // claims the space around it at every zoom and the base map's town names step aside.
   map.addLayer({
     id: "bbr-town-num",
     type: "symbol",
     source: SRC_TOWNS,
-    minzoom: 5.4,
-    filter: ["!", isEnd],
     layout: {
-      "text-field": ["to-string", ["get", "day"]],
+      "text-field": ["case", isEnd, "00", ["to-string", ["get", "day"]]],
       "text-font": ["Noto Sans Bold"],
-      "text-size": ["interpolate", ["linear"], ["zoom"], 5.4, 7.5, 7, 11, 12, 13],
+      "text-size": ["interpolate", ["linear"], ["zoom"], 4, 6, 5.4, 7.5, 7, 11, 12, 13],
+      // Always drawn, and it claims the space around the marker so town names step aside.
       "text-allow-overlap": true,
-      "text-ignore-placement": true,
+      "text-padding": ["interpolate", ["linear"], ["zoom"], 5.4, 3, 7, 7, 12, 9],
     },
-    paint: { "text-color": C.ink },
+    paint: {
+      "text-color": ["case", done, C.white, C.navy],
+      "text-opacity": ["step", ["zoom"], 0, 5.4, ["case", isEnd, 0, 1]],
+    },
   });
   map.addLayer({
     id: "bbr-end-label",
@@ -307,22 +278,20 @@ function addRouteLayers(map: MapLibreMap, progressKm: number) {
       // The finish label drops below its marker, clear of the base map's own "Wellington".
       "text-offset": ["case", ["==", ["get", "kind"], "finish"], ["literal", [1.2, 1.3]], ["literal", [1.3, 0]]],
       "text-allow-overlap": true,
-      "text-ignore-placement": true,
     },
-    paint: { "text-color": C.ink, "text-halo-color": C.halo, "text-halo-width": 2 },
+    paint: { "text-color": C.navy, "text-halo-color": C.white, "text-halo-width": 2 },
   });
+
+  // The start and finish labels name their towns; drop the base map's own label for them.
+  const ends = ["literal", [ROUTE[0].from, ROUTE[ROUTE.length - 1].to]];
+  for (const id of ["label_city", "label_town", "label_village"]) {
+    const filter = map.getFilter(id);
+    if (filter) map.setFilter(id, ["all", filter, ["!", ["in", ["get", "name"], ends]]] as never);
+  }
 }
 
-const HANDLERS = [
-  "scrollZoom",
-  "boxZoom",
-  "dragRotate",
-  "dragPan",
-  "keyboard",
-  "doubleClickZoom",
-  "touchZoomRotate",
-  "touchPitch",
-] as const;
+/** MapLibre's own gestures. Tilt and turn by drag are ours (orbitControls.ts), so dragRotate and touchPitch stay off. */
+const HANDLERS = ["scrollZoom", "boxZoom", "dragPan", "keyboard", "doubleClickZoom", "touchZoomRotate"] as const;
 
 /**
  * The MapLibre map. Built once; props only update its sources, camera and handlers.
@@ -337,6 +306,8 @@ export default function RunMapCanvas(props: Props) {
   const elRef = useRef<HTMLDivElement | null>(null);
   const samRef = useRef<Marker | null>(null);
   const scrubRef = useRef<Marker | null>(null);
+  /** True when the next day pick came from a marker on the map (not the panel) */
+  const mapPick = useRef(false);
   const [ready, setReady] = useState(false);
 
   // Latest props for the map's own event handlers, which are bound once.
@@ -354,6 +325,7 @@ export default function RunMapCanvas(props: Props) {
 
     const controller = new AbortController();
     let map: MapLibreMap | null = null;
+    let detachOrbit: (() => void) | null = null;
 
     loadMapStyle(controller.signal)
       .then((style) => {
@@ -364,14 +336,21 @@ export default function RunMapCanvas(props: Props) {
           bounds: BOUNDS,
           fitBoundsOptions: { padding: 40 },
           maxBounds: NZ_BOUNDS,
-          minZoom: 3.5,
-          maxZoom: 15.5,
-          maxPitch: 70,
+          minZoom: MIN_ZOOM,
+          maxZoom: MAX_ZOOM,
+          maxPitch: MAX_PITCH,
           attributionControl: false, // credited in our own markup beside the map
-          dragRotate: true,
-          pitchWithRotate: true,
+          dragRotate: false,
+          touchPitch: false,
         });
         mapRef.current = map;
+        // Wheel and trackpad zoom a little quicker than MapLibre's default, to get in close sooner.
+        map.scrollZoom.setWheelZoomRate(1 / 320);
+        map.scrollZoom.setZoomRate(1 / 70);
+        detachOrbit = attachOrbitControls(map, {
+          enabled: () => latest.current.interactive,
+          onUserMove: () => latest.current.onUserMove(),
+        });
         // Tile hiccups are routine; the map keeps what it has. Nothing to surface.
         map.on("error", () => {});
 
@@ -403,7 +382,9 @@ export default function RunMapCanvas(props: Props) {
               return { day: Number(f.properties.day), d: (p.x - x) ** 2 + (p.y - y) ** 2 };
             })
             .sort((a, b) => a.d - b.d)[0];
-          latest.current.onSelectDay(Math.max(1, nearest.day)); // the start marker opens day 1
+          const day = Math.max(1, nearest.day); // the start marker opens day 1
+          if (day !== latest.current.selectedDay) mapPick.current = true;
+          latest.current.onSelectDay(day);
         });
 
         const pointer = (on: boolean) => () => {
@@ -432,6 +413,7 @@ export default function RunMapCanvas(props: Props) {
       samRef.current?.remove();
       scrubRef.current?.remove();
       samRef.current = scrubRef.current = null;
+      detachOrbit?.();
       map?.remove();
       mapRef.current = null;
       el.remove();
@@ -460,6 +442,13 @@ export default function RunMapCanvas(props: Props) {
     const canvas = map.getCanvas();
     canvas.tabIndex = interactive ? 0 : -1;
     canvas.setAttribute("aria-label", label);
+    if (!interactive) return;
+    // Compass: shows the turn and tilt; a tap puts north back up and lays the map flat.
+    const compass = new NavigationControl({ showZoom: false, showCompass: true, visualizePitch: true });
+    map.addControl(compass, "top-right");
+    return () => {
+      map.removeControl(compass);
+    };
   }, [interactive, ready, label]);
 
   /* ── Route progress and town markers ── */
@@ -479,7 +468,12 @@ export default function RunMapCanvas(props: Props) {
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready) return;
-    (map.getSource(SRC_FOCUS) as GeoJSONSource | undefined)?.setData(focusData(interactive ? selectedDay : null));
+    const day = interactive ? selectedDay : null;
+    (map.getSource(SRC_FOCUS) as GeoJSONSource | undefined)?.setData(focusData(day));
+    // While a day is picked, the rest of the run steps back so that day leads.
+    const dim = day == null ? 1 : 0.35;
+    map.setPaintProperty("bbr-done", "line-opacity", dim);
+    map.setPaintProperty("bbr-done-casing", "line-opacity", dim);
   }, [selectedDay, interactive, ready]);
 
   /* ── Sam: placed by distance along the planned line, never by a GPS fix ── */
@@ -534,8 +528,11 @@ export default function RunMapCanvas(props: Props) {
   const last3d = useRef(threeD);
   const lastDay = useRef<number | null>(null);
   const lastNonce = useRef(viewNonce);
+  const lastPad = useRef(padKey);
   /** True while the camera is framing the selected day (until a view button or a new pick says otherwise) */
   const dayFocus = useRef(false);
+  /** Picked from a marker on the map: the camera keeps the turn it had, rather than going side-on */
+  const keptBearing = useRef<number | null>(null);
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready) return;
@@ -553,21 +550,30 @@ export default function RunMapCanvas(props: Props) {
     lastDay.current = day;
     if (lastNonce.current !== viewNonce) dayFocus.current = false; // "Whole route" / "Follow Sam" pressed
     lastNonce.current = viewNonce;
-    if (dayChanged) dayFocus.current = day != null;
+    const padChanged = lastPad.current !== padKey;
+    lastPad.current = padKey;
+    if (dayChanged) {
+      dayFocus.current = day != null;
+      keptBearing.current = day != null && mapPick.current ? map.getBearing() : null;
+      mapPick.current = false;
+    }
 
     const stage = day == null ? undefined : stageByDay(day);
     // A new pick always flies there, even after panning; after that, re-frame (sheet opening,
-    // 2D/3D toggle) only until the visitor moves the map themselves.
-    if (stage && dayFocus.current && (dayChanged || view !== "free" || moved || toggled3d)) {
+    // 2D/3D toggle) only until the visitor moves the map themselves. Sam moving on (a new live
+    // position) doesn't re-frame a day that's being looked at.
+    if (stage && dayFocus.current) {
+      if (!(dayChanged || moved || toggled3d || (view !== "free" && padChanged))) return;
       const [top, right, bottom, left] = padKey.split(",").map(Number);
       map.resize();
       map.setPadding({ top, right, bottom, left });
-      const bearing = threeD ? sideOnBearing(stage) : 0;
+      // From the panel: turned side-on to the day. From a map marker: zoom in, but keep the turn.
+      const bearing = keptBearing.current ?? (threeD ? sideOnBearing(stage) : 0);
       const pitch = threeD ? DAY_PITCH : 0;
       const fit = map.cameraForBounds(stageBounds(stage), { padding: 36, bearing });
       if (!fit) return;
       // Tilting pushes the far end of the stage back; pull out a touch so it stays in frame.
-      const zoom = Math.min(13.5, (fit.zoom ?? 10) - (threeD ? 0.45 : 0));
+      const zoom = Math.min(DAY_MAX_ZOOM, (fit.zoom ?? 10) - (threeD ? 0.6 : 0));
       const camera = { center: fit.center, zoom, bearing, pitch };
       if (!animate) map.jumpTo(camera);
       else if (dayChanged) map.flyTo({ ...camera, duration: 2400, curve: 1.3, essential: false });
@@ -577,7 +583,7 @@ export default function RunMapCanvas(props: Props) {
 
     if (view === "free" && !moved) {
       // The visitor is exploring: leave the camera alone. Only the 2D / 3D toggle changes the tilt.
-      if (toggled3d) map.easeTo({ pitch: threeD ? 55 : 0, bearing: threeD ? map.getBearing() : 0, duration });
+      if (toggled3d) map.easeTo({ pitch: threeD ? FREE_PITCH : 0, bearing: threeD ? map.getBearing() : 0, duration });
       return;
     }
 
@@ -588,14 +594,14 @@ export default function RunMapCanvas(props: Props) {
     if (view === "follow" && followKm != null) {
       map.easeTo({
         center: pointAtKm(followKm + 2), // a little ahead of him, so the road to come is in view
-        zoom: interactive ? 11.2 : 9.6,
-        pitch: threeD ? (interactive ? 56 : 42) : 0,
+        zoom: interactive ? FOLLOW_ZOOM : FOLLOW_ZOOM_INLINE,
+        pitch: threeD ? (interactive ? FOLLOW_PITCH : FOLLOW_PITCH_INLINE) : 0,
         // North stays up: the route runs south the whole way, and an upside-down country is hard to read.
         bearing: 0,
         duration,
       });
     } else {
-      map.fitBounds(BOUNDS, { padding: 24, pitch: 0, bearing: 0, duration, linear: true });
+      map.fitBounds(NORTH_ISLAND, { padding: 24, pitch: 0, bearing: 0, duration, linear: true });
     }
   }, [ready, host, view, viewNonce, threeD, padKey, followKm, interactive, reducedMotion, selectedDay]);
 

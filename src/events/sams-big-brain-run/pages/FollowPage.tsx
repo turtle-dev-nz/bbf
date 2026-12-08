@@ -8,6 +8,7 @@ import { ShareButtons } from "../components/ShareButtons";
 import { LIVE_DATA_URL } from "../config";
 import { emptySnapshot, formatNzTime, mockSnapshot, summarise, type LiveSummary } from "../live/liveData";
 import { useLiveSnapshot } from "../live/useLiveSnapshot";
+import { useSimulatedSnapshot } from "../live/useSimulatedSnapshot";
 import { RunMap } from "../map/RunMap";
 import "./FollowPage.css";
 
@@ -15,6 +16,7 @@ import "./FollowPage.css";
  * The public tracking page: the run map and three headline figures, all from the same summary.
  * With no LIVE_DATA_URL it shows the planned route only (never mock data in production).
  * On dev and staging builds, add ?mockDay=12 (and &mockLive=0 for "between sessions") to preview.
+ * The live preview moves (Sam advances, telemetry changes); add &mockSim=0 to hold it still.
  */
 export function FollowPage() {
   return (
@@ -34,14 +36,16 @@ function previewDay(): number | null {
 
 function useFollowSummary() {
   const preview = previewDay();
+  const params = new URLSearchParams(window.location.search);
+  const mockLive = params.get("mockLive") !== "0";
+  // Preview only: the live mock moves (Sam advances, telemetry changes). &mockSim=0 holds it still.
+  const simulate = preview !== null && mockLive && params.get("mockSim") !== "0";
   const { snapshot: remote, error } = useLiveSnapshot(preview === null ? LIVE_DATA_URL : "");
-  const snapshot = useMemo(() => {
-    if (preview !== null) {
-      const live = new URLSearchParams(window.location.search).get("mockLive") !== "0";
-      return mockSnapshot(preview, { live });
-    }
+  const base = useMemo(() => {
+    if (preview !== null) return mockSnapshot(preview, { live: mockLive });
     return LIVE_DATA_URL ? remote : emptySnapshot();
-  }, [preview, remote]);
+  }, [preview, mockLive, remote]);
+  const snapshot = useSimulatedSnapshot(base, simulate);
   const summary = useMemo(() => (snapshot ? summarise(snapshot) : null), [snapshot]);
   return { summary, error, isPreview: preview !== null };
 }

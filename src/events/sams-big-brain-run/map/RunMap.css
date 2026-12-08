@@ -13,11 +13,10 @@
   --map-border: rgba(31, 42, 51, 0.12);
   --map-display: "Barlow Condensed", sans-serif;
   --map-body: "Inter", system-ui, sans-serif;
-  /* The map itself is dark topo (see mapStyle.ts); these colour the frame around it. */
-  --map-night: #11161a;
-  --map-night-text: #e9edef;
-  --map-night-muted: #9aa3a9;
-  --map-glow: #ff6a2b;
+  /* The map itself is light outdoor (see mapStyle.ts); these colour the frame and markers on it. */
+  --map-base: #eeece6;
+  --map-navy: #1f3a5f;
+  --map-glow: #f2601f;
 }
 
 /* ── Inline preview ── */
@@ -28,7 +27,7 @@
   overflow: hidden;
   min-height: 360px;
   border-radius: 16px;
-  background: var(--map-night);
+  background: var(--map-base);
   color: var(--map-text);
   font-family: var(--map-body);
 }
@@ -42,7 +41,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  background: var(--map-night);
+  background: var(--map-base);
 }
 /* Inline, the canvas takes no input at all: a touch here scrolls the page. */
 .bbr-map > .bbr-map-slot {
@@ -60,10 +59,10 @@
   padding: 24px;
   text-align: center;
   font-size: 0.95rem;
-  color: var(--map-night-muted);
+  color: var(--map-muted);
   background:
-    repeating-radial-gradient(circle at 62% 38%, transparent 0 22px, rgba(255, 255, 255, 0.07) 22px 23px),
-    radial-gradient(90% 70% at 30% 80%, rgba(255, 106, 43, 0.12), transparent 60%), var(--map-night);
+    repeating-radial-gradient(circle at 62% 38%, transparent 0 22px, rgba(31, 58, 95, 0.07) 22px 23px),
+    radial-gradient(90% 70% at 30% 80%, rgba(242, 96, 31, 0.1), transparent 60%), var(--map-base);
 }
 .bbr-map-placeholder-route {
   font-family: var(--map-display);
@@ -71,7 +70,7 @@
   font-size: 1.5rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--map-night-text);
+  color: var(--map-text);
 }
 
 .bbr-map-chip,
@@ -162,10 +161,10 @@
   margin: 0;
   padding: 2px 6px;
   border-radius: 6px;
-  background: rgba(11, 15, 18, 0.72);
+  background: rgba(255, 255, 255, 0.82);
   font-size: 0.66rem;
   line-height: 1.4;
-  color: var(--map-night-muted);
+  color: var(--map-muted);
 }
 .bbr-map-attribution a {
   color: inherit;
@@ -188,8 +187,8 @@
   background: var(--map-glow);
   border: 3px solid #ffffff;
   box-shadow:
-    0 0 0 2px var(--map-night),
-    0 0 18px 4px rgba(255, 106, 43, 0.65);
+    0 0 0 2px rgba(31, 58, 95, 0.35),
+    0 2px 10px rgba(26, 36, 44, 0.35);
 }
 .bbr-map-sam-pulse {
   position: absolute;
@@ -205,9 +204,9 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: var(--map-night);
+  background: var(--map-navy);
   border: 3px solid #ffffff;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.35);
+  box-shadow: 0 1px 6px rgba(26, 36, 44, 0.4);
 }
 @keyframes bbr-map-pulse {
   from {
@@ -227,7 +226,7 @@
   z-index: 500; /* over the sticky header (400) and modals */
   height: 100dvh;
   overflow: hidden;
-  background: var(--map-night);
+  background: var(--map-base);
   color: var(--map-text);
   font-family: var(--map-body);
   outline: none;
@@ -269,6 +268,44 @@
 }
 .bbr-map-overlay .maplibregl-canvas:focus-visible {
   outline-offset: -3px;
+}
+
+/* Compass (MapLibre's NavigationControl): under the close button, same round white style as the
+   view buttons. It turns with the map and tips with the tilt; a tap resets north and flat. */
+.bbr-map-overlay .maplibregl-ctrl-top-right {
+  top: calc(max(12px, env(safe-area-inset-top)) + 58px);
+  right: max(2px, env(safe-area-inset-right));
+}
+.bbr-map-overlay .maplibregl-ctrl-group {
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(26, 36, 44, 0.22);
+}
+.bbr-map-overlay .maplibregl-ctrl-group button {
+  width: 48px;
+  height: 48px;
+}
+
+/* Zoom out to the whole North Island: under the compass, same round white style. */
+.bbr-map-zoomout {
+  position: absolute;
+  top: calc(max(12px, env(safe-area-inset-top)) + 126px);
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 5;
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--map-text);
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(26, 36, 44, 0.22);
+}
+.bbr-map-zoomout:hover {
+  color: var(--map-accent-strong);
 }
 
 .bbr-map-close {

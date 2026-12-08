@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { FiMaximize2, FiX } from "react-icons/fi";
+import { FiMaximize2, FiX, FiZoomOut } from "react-icons/fi";
 import { BBR_FACTS } from "../data/content";
 import { usePrefersReducedMotion } from "../hooks/motion";
 import { useModalBehaviour } from "../hooks/useModalBehaviour";
@@ -239,6 +239,11 @@ export function RunMap({ id, summary, activeDay, caption, badge, className }: Ru
   const setView = useCallback((v: MapView) => {
     setUserView(v);
     if (v !== "free") setViewNonce((n) => n + 1);
+    // Zooming out to the whole route leaves the picked day (and its elevation view) behind.
+    if (v === "route") {
+      setSelectedDay(null);
+      setScrubKm(null);
+    }
   }, []);
   const onUserMove = useCallback(() => setUserView("free"), []);
   const onReady = useCallback(() => setMapReady(true), []);
@@ -309,6 +314,17 @@ export function RunMap({ id, summary, activeDay, caption, badge, className }: Ru
             <button className="bbr-map-close" type="button" onClick={hide} aria-label="Close map">
               <FiX size={24} aria-hidden="true" />
             </button>
+            {mapReady && !failed && (
+              <button
+                className="bbr-map-zoomout"
+                type="button"
+                onClick={() => setView("route")}
+                aria-label="Zoom out to the whole North Island"
+                title="Zoom out to the whole North Island"
+              >
+                <FiZoomOut size={22} aria-hidden="true" />
+              </button>
+            )}
             <div className="bbr-map-slot" ref={setOverlayHost} />
             {(!mapReady || failed) && <Placeholder failed={failed} />}
             <div className="bbr-map-ui" ref={setOverlayUi} />

@@ -6,7 +6,6 @@ import {
   formatDuration,
   formatNzTime,
   formatPace,
-  formatPaceSec,
   type LiveSummary,
   type StageView,
 } from "../live/liveData";
@@ -16,6 +15,8 @@ import type { RunMapViewProps } from "./RunMapView";
 
 const km = (n: number) => `${Math.round(n).toLocaleString("en-NZ")} km`;
 const metres = (n: number) => `${Math.round(n).toLocaleString("en-NZ")} m`;
+/** Speed from the proxy's smoothed pace (seconds per km) */
+const speedKmh = (secPerKm: number) => (secPerKm > 0 ? `${(3600 / secPerKm).toFixed(1)} km/h` : "—");
 
 function Stat({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -116,14 +117,12 @@ function Today({ s }: { s: LiveSummary }) {
           <span className="bbr-map-live-dot" aria-hidden="true" /> Today · Day {s.dayNumber}
           {s.current ? `, ${s.current.from} → ${s.current.to}` : ""}
         </p>
+        {/* Telemetry: speed, height and cadence, with today's distance for context. */}
         <dl className="bbr-map-stats">
-          <Stat label="Distance">{live.todayKm.toFixed(1)} km</Stat>
-          <Stat label="Moving time">{formatDuration(live.movingTimeSec)}</Stat>
-          <Stat label="Pace">{formatPaceSec(live.paceSecPerKm)}</Stat>
-          <Stat label="Cadence">{Math.round(live.cadenceSpm)} spm</Stat>
+          <Stat label="Speed">{speedKmh(live.paceSecPerKm)}</Stat>
           <Stat label="Height">{metres(live.elevationM)}</Stat>
-          <Stat label="Climbed today">{metres(live.elevationGainTodayM)}</Stat>
-          {live.heartRate != null && <Stat label="Heart rate">{Math.round(live.heartRate)} bpm</Stat>}
+          <Stat label="Cadence">{Math.round(live.cadenceSpm)} spm</Stat>
+          <Stat label="Today">{live.todayKm.toFixed(1)} km</Stat>
         </dl>
         <p className="bbr-map-delay">Position as of {formatNzTime(live.asOf)} NZ time (delayed for safety)</p>
       </section>
@@ -224,7 +223,14 @@ export function MapPanel(props: RunMapViewProps) {
   const { planned, summary, selectedDay, activeDay, progressKm, wide, sheetOpen, view, threeD, canFollow } = props;
   const { onSelectDay, onSetView, onSetThreeD, onSetSheetOpen, onScrub, scrubKm } = props;
   const bodyId = useId();
-  const [scope, setScope] = useState<"route" | "stage">("route");
+  const [scope, setScope] = useState<"route" | "stage">(selectedDay != null ? "stage" : "route");
+  // The elevation view follows the selection: a picked day shows that day, zooming back out (no
+  // day picked) shows the whole route. The toggle still switches freely in between.
+  const [scopeFor, setScopeFor] = useState(selectedDay);
+  if (scopeFor !== selectedDay) {
+    setScopeFor(selectedDay);
+    setScope(selectedDay != null ? "stage" : "route");
+  }
 
   const [title, sub] = headline(planned, summary);
   const stages: StageView[] = summary?.stages ?? ROUTE.map((r) => ({ ...r, status: "upcoming" }));
