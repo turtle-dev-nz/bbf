@@ -12,6 +12,7 @@ import {
 import { ElevationProfile } from "./ElevationProfile";
 import { TOTAL_KM, stageByDay } from "./routeGeometry";
 import type { RunMapViewProps } from "./RunMapView";
+import { useSheetDrag } from "./useSheetDrag";
 
 const km = (n: number) => `${Math.round(n).toLocaleString("en-NZ")} km`;
 const metres = (n: number) => `${Math.round(n).toLocaleString("en-NZ")} m`;
@@ -221,8 +222,10 @@ function NextTownCard({ s }: { s: LiveSummary }) {
 /** Full-screen controls and stats: a bottom sheet on phones, a side panel on wide screens. */
 export function MapPanel(props: RunMapViewProps) {
   const { planned, summary, selectedDay, activeDay, progressKm, wide, sheetOpen, view, threeD, canFollow } = props;
-  const { onSelectDay, onSetView, onSetThreeD, onSetSheetOpen, onScrub, scrubKm } = props;
+  const { onSelectDay, onSetView, onSetThreeD, onSetSheetOpen, onScrub, scrubKm, reducedMotion } = props;
   const bodyId = useId();
+  // Phones: the sheet drags open and shut. Wide screens: a fixed side panel.
+  const { dockRef, sheetRef, headRef, bodyRef, consumeClick } = useSheetDrag({ enabled: !wide, open: sheetOpen, onOpenChange: onSetSheetOpen, reducedMotion });
   const [scope, setScope] = useState<"route" | "stage">(selectedDay != null ? "stage" : "route");
   // The elevation view follows the selection: a picked day shows that day, zooming back out (no
   // day picked) shows the whole route. The toggle still switches freely in between.
@@ -245,7 +248,7 @@ export function MapPanel(props: RunMapViewProps) {
     scope === "stage" && focus ? [focus.startKm, focus.startKm + focus.km] : [0, TOTAL_KM];
 
   return (
-    <>
+    <div className="bbr-map-dock" ref={dockRef}>
       <div className="bbr-map-controls" role="group" aria-label="Map view">
         {canFollow && (
           <button type="button" aria-pressed={view === "follow"} onClick={() => onSetView("follow")}>
@@ -266,7 +269,7 @@ export function MapPanel(props: RunMapViewProps) {
         </button>
       </div>
 
-      <section className={`bbr-map-sheet${sheetOpen ? " is-open" : ""}`} aria-label="Run details">
+      <section className={`bbr-map-sheet${sheetOpen ? " is-open" : ""}`} aria-label="Run details" ref={sheetRef}>
         {wide ? (
           <header className="bbr-map-sheet-head">
             <h2 className="bbr-map-sheet-title">{title}</h2>
@@ -275,10 +278,13 @@ export function MapPanel(props: RunMapViewProps) {
         ) : (
           <button
             type="button"
+            ref={headRef}
             className="bbr-map-sheet-head bbr-map-sheet-handle"
             aria-expanded={sheetOpen}
             aria-controls={bodyId}
-            onClick={() => onSetSheetOpen(!sheetOpen)}
+            onClick={() => {
+              if (!consumeClick()) onSetSheetOpen(!sheetOpen);
+            }}
           >
             <span className="bbr-map-sheet-grip" aria-hidden="true" />
             <span className="bbr-map-sheet-title">{title}</span>
@@ -288,7 +294,8 @@ export function MapPanel(props: RunMapViewProps) {
           </button>
         )}
 
-        <div id={bodyId} className="bbr-map-sheet-body" hidden={!sheetOpen}>
+        {/* Always laid out (the sheet slides rather than grows); out of reach while closed. */}
+        <div id={bodyId} className="bbr-map-sheet-body" ref={bodyRef} inert={!sheetOpen}>
           {selected && <StageCard stage={selected} onStep={onSelectDay} onClose={() => onSelectDay(null)} />}
 
           {!planned && summary && (
@@ -341,6 +348,6 @@ export function MapPanel(props: RunMapViewProps) {
           </section>
         </div>
       </section>
-    </>
+    </div>
   );
 }

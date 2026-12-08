@@ -350,6 +350,18 @@
   pointer-events: auto;
 }
 
+/* Phones: the map buttons and the sheet slide together (see useSheetDrag.ts). Only the sheet
+   and the buttons themselves take input. */
+.bbr-map-ui > .bbr-map-dock {
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  will-change: transform;
+}
+.bbr-map-dock > .bbr-map-sheet {
+  pointer-events: auto;
+}
+
 .bbr-map-controls {
   display: flex;
   justify-content: center;
@@ -409,6 +421,8 @@
 .bbr-map-sheet-handle {
   width: 100%;
   min-height: 64px;
+  touch-action: none; /* the handle drags the sheet */
+  user-select: none;
   border: 0;
   border-radius: 20px 20px 0 0;
   background: none;
@@ -460,9 +474,7 @@
   -webkit-overflow-scrolling: touch;
   padding: 0 max(18px, env(safe-area-inset-right)) 18px max(18px, env(safe-area-inset-left));
 }
-.bbr-map-sheet-body[hidden] {
-  display: none;
-}
+
 
 .bbr-map-section {
   padding: 16px 0;
@@ -727,6 +739,9 @@
 /* ── Wide screens: stats in a side panel, always open ── */
 .bbr-map-overlay--wide .bbr-map-ui {
   display: block;
+}
+.bbr-map-overlay--wide .bbr-map-ui > .bbr-map-dock {
+  display: contents;
 }
 .bbr-map-overlay--wide .bbr-map-sheet {
   position: absolute;
