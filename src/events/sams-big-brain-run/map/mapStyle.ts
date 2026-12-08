@@ -27,8 +27,8 @@ const CONTOUR_SOURCE = "bbr-contours";
 const VEIL_SOURCE = "bbr-veil";
 const MASK_SOURCE = "bbr-mask";
 /** Hills pushed up so the climbs read: firmly for the whole route, harder when zoomed to one day. */
-export const TERRAIN_EXAGGERATION = 2.5;
-export const TERRAIN_EXAGGERATION_DAY = 2.5;
+export const TERRAIN_EXAGGERATION = 2;
+export const TERRAIN_EXAGGERATION_DAY = 2;
 
 export const MAP_COLOURS = {
   land: "#eeece6",
