@@ -1,6 +1,8 @@
+import { useMemo } from "react";
 import { createPortal } from "react-dom";
 import type { PaddingOptions } from "maplibre-gl";
 import type { LiveSummary } from "../live/liveData";
+import { etaModel } from "./eta";
 import { MapPanel } from "./MapPanel";
 import RunMapCanvas from "./RunMapCanvas";
 import type { MapView, MarkerMode } from "./mapTypes";
@@ -39,6 +41,7 @@ export type RunMapViewProps = {
 
 /** Everything that needs MapLibre or the route line. Loaded lazily by RunMap. */
 export default function RunMapView(props: RunMapViewProps) {
+  const eta = useMemo(() => etaModel(props.summary), [props.summary]);
   return (
     <>
       <RunMapCanvas
@@ -53,6 +56,7 @@ export default function RunMapView(props: RunMapViewProps) {
         threeD={props.threeD}
         padding={props.padding}
         scrubKm={props.scrubKm}
+        eta={eta}
         reducedMotion={props.reducedMotion}
         label={props.label}
         onSelectDay={props.onSelectDay}

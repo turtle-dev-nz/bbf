@@ -208,6 +208,95 @@
   border: 3px solid #ffffff;
   box-shadow: 0 1px 6px rgba(26, 36, 44, 0.4);
 }
+/* Arrival estimate: a MapLibre popup at the tapped spot on today's leg (see eta.ts). */
+.bbr-eta-popup .maplibregl-popup-content {
+  padding: 12px 34px 12px 14px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(26, 36, 44, 0.25);
+  font-family: var(--map-body);
+  color: var(--map-text);
+}
+/* The boing: on first appearing, the popup squashes in, swells past full size once and settles, growing out of the point it's pinned to (whichever side MapLibre puts it on). */
+.bbr-eta-popup--enter .maplibregl-popup-content {
+  animation: bbr-eta-boing 0.4s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+.bbr-eta-popup--enter .maplibregl-popup-tip {
+  animation: bbr-eta-tip 0.2s ease-out both;
+}
+.bbr-eta-popup .maplibregl-popup-content {
+  transform-origin: 50% 100%;
+}
+.bbr-eta-popup.maplibregl-popup-anchor-top .maplibregl-popup-content,
+.bbr-eta-popup.maplibregl-popup-anchor-top-left .maplibregl-popup-content,
+.bbr-eta-popup.maplibregl-popup-anchor-top-right .maplibregl-popup-content {
+  transform-origin: 50% 0;
+}
+.bbr-eta-popup.maplibregl-popup-anchor-left .maplibregl-popup-content {
+  transform-origin: 0 50%;
+}
+.bbr-eta-popup.maplibregl-popup-anchor-right .maplibregl-popup-content {
+  transform-origin: 100% 50%;
+}
+@keyframes bbr-eta-boing {
+  0% {
+    opacity: 0;
+    transform: scale(0.4, 0.3);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.08, 1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes bbr-eta-tip {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bbr-eta-popup--enter .maplibregl-popup-content {
+    animation: bbr-eta-tip 0.15s ease-out both;
+  }
+}
+.bbr-eta-popup .maplibregl-popup-close-button {
+  width: 32px;
+  height: 32px;
+  font-size: 1.3rem;
+  color: var(--map-muted);
+}
+.bbr-eta-popup p {
+  margin: 0;
+}
+.bbr-eta-kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--map-accent-strong);
+}
+.bbr-eta-time {
+  margin-top: 2px !important;
+  font-family: var(--map-display);
+  font-weight: 800;
+  font-size: 1.35rem;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+.bbr-eta-window {
+  margin-top: 2px !important;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.bbr-eta-note {
+  margin-top: 6px !important;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--map-muted);
+}
+
 @keyframes bbr-map-pulse {
   from {
     transform: scale(1);

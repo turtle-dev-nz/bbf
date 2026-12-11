@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { FiChevronLeft, FiChevronRight, FiChevronUp, FiMap, FiNavigation, FiX } from "react-icons/fi";
 import { BBR_FACTS } from "../data/content";
 import { ROUTE, ROUTE_STATUS } from "../data/route";
@@ -10,6 +10,7 @@ import {
   type StageView,
 } from "../live/liveData";
 import { ElevationProfile } from "./ElevationProfile";
+import { estimateArrival, etaModel } from "./eta";
 import { TOTAL_KM, stageByDay } from "./routeGeometry";
 import type { RunMapViewProps } from "./RunMapView";
 import { useSheetDrag } from "./useSheetDrag";
@@ -18,6 +19,18 @@ const km = (n: number) => `${Math.round(n).toLocaleString("en-NZ")} km`;
 const metres = (n: number) => `${Math.round(n).toLocaleString("en-NZ")} m`;
 /** Speed from the proxy's smoothed pace (seconds per km) */
 const speedKmh = (secPerKm: number) => (secPerKm > 0 ? `${(3600 / secPerKm).toFixed(1)} km/h` : "—");
+
+const clock = (ms: number) => formatNzTime(new Date(ms).toISOString());
+
+/** The time now, refreshed every `everyMs`: arrival estimates are judged against it. */
+function useNow(everyMs: number): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), everyMs);
+    return () => window.clearInterval(id);
+  }, [everyMs]);
+  return now;
+}
 
 function Stat({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -126,6 +139,7 @@ function Today({ s }: { s: LiveSummary }) {
           <Stat label="Today">{live.todayKm.toFixed(1)} km</Stat>
         </dl>
         <p className="bbr-map-delay">Position as of {formatNzTime(live.asOf)} NZ time (delayed for safety)</p>
+        <p className="bbr-map-note">Tap anywhere on today's route for an estimate of when Sam will get there.</p>
       </section>
     );
   }
@@ -201,20 +215,25 @@ function Overall({ s }: { s: LiveSummary }) {
   );
 }
 
-function NextTownCard({ s }: { s: LiveSummary }) {
+function NextTownCard({ s, now }: { s: LiveSummary; now: number }) {
   const t = s.nextTown;
   if (!t || s.state === "before") return null;
+  // Same estimate as a tap on the map at the end of today's leg.
+  const eta = etaModel(s);
+  const arrival = eta ? estimateArrival(eta, eta.legEndKm, now) : null;
   return (
     <section className="bbr-map-section" aria-label="Next town">
       <p className="bbr-map-label">Next town</p>
       <p className="bbr-map-overall">
         <strong>{t.name}</strong> about {km(t.kmToGo)} to go
       </p>
-      {t.etaIso && (
+      {arrival?.kind === "ahead" && (
         <p className="bbr-map-note">
-          Estimated arrival around {formatNzTime(t.etaIso)} NZ time. An estimate only, from today's average pace.
+          Estimated arrival about {clock(arrival.etaMs)} NZ time (likely {clock(arrival.earliestMs)} to{" "}
+          {clock(arrival.latestMs)}). An estimate from his pace today, allowing for hills and breaks.
         </p>
       )}
+      {arrival?.kind === "near" && <p className="bbr-map-note">Arriving soon.</p>}
     </section>
   );
 }
@@ -224,6 +243,7 @@ export function MapPanel(props: RunMapViewProps) {
   const { planned, summary, selectedDay, activeDay, progressKm, wide, sheetOpen, view, threeD, canFollow } = props;
   const { onSelectDay, onSetView, onSetThreeD, onSetSheetOpen, onScrub, scrubKm, reducedMotion } = props;
   const bodyId = useId();
+  const now = useNow(60_000);
   // Phones: the sheet drags open and shut. Wide screens: a fixed side panel.
   const { dockRef, sheetRef, headRef, bodyRef, consumeClick } = useSheetDrag({ enabled: !wide, open: sheetOpen, onOpenChange: onSetSheetOpen, reducedMotion });
   const [scope, setScope] = useState<"route" | "stage">(selectedDay != null ? "stage" : "route");
@@ -301,7 +321,7 @@ export function MapPanel(props: RunMapViewProps) {
           {!planned && summary && (
             <>
               <Today s={summary} />
-              <NextTownCard s={summary} />
+              <NextTownCard s={summary} now={now} />
               {summary.state !== "before" && <Overall s={summary} />}
             </>
           )}

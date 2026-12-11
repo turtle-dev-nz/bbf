@@ -3,6 +3,7 @@ import {
   Map as MapLibreMap,
   Marker,
   NavigationControl,
+  Popup,
   setWorkerUrl,
   type GeoJSONSource,
   type PaddingOptions,
@@ -10,6 +11,8 @@ import {
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { ROUTE } from "../data/route";
+import { formatNzTime } from "../live/liveData";
+import { estimateArrival, type EtaModel, type EtaReading } from "./eta";
 import {
   loadMapStyle,
   MAP_COLOURS as C,
@@ -42,6 +45,8 @@ type Props = {
   padding: PaddingOptions;
   /** A point being inspected on the elevation profile, km along the route */
   scrubKm: number | null;
+  /** Arrival-time model for today's leg while Sam is running: a tap on that leg shows an ETA */
+  eta: EtaModel | null;
   reducedMotion: boolean;
   label: string;
   onSelectDay: (day: number | null) => void;
@@ -68,6 +73,7 @@ const SRC_PLANNED = "bbr-planned";
 const SRC_DONE = "bbr-done";
 const SRC_TOWNS = "bbr-towns";
 const SRC_FOCUS = "bbr-focus";
+const SRC_LEG = "bbr-leg";
 
 /** Tilt for a day close-up and for following Sam: low, so the climbs read as hills. */
 const DAY_PITCH = 66;
@@ -182,6 +188,7 @@ function addRouteLayers(map: MapLibreMap, progressKm: number) {
   map.addSource(SRC_DONE, { type: "geojson", data: doneData(progressKm) });
   map.addSource(SRC_TOWNS, { type: "geojson", data: townData(progressKm) });
   map.addSource(SRC_FOCUS, { type: "geojson", data: focusData(null) });
+  map.addSource(SRC_LEG, { type: "geojson", data: focusData(null) });
 
   // Still to run: navy dashes on a soft white edge, so they hold up over bush and hillshade.
   line("bbr-gaps", "bbr-gaps", { "line-color": C.navy, "line-opacity": 0.6, "line-width": 1.6, "line-dasharray": [0.1, 2.5] });
@@ -198,6 +205,8 @@ function addRouteLayers(map: MapLibreMap, progressKm: number) {
   // The picked day: orange too, over the rest of the run (which dims while a day is picked).
   line("bbr-focus-casing", SRC_FOCUS, { "line-color": C.white, "line-width": width(6.5, 11) });
   line("bbr-focus", SRC_FOCUS, { "line-color": C.accent, "line-width": width(4, 7) });
+  // Today's leg, invisible and wide: what a tap for an arrival estimate has to land on.
+  line("bbr-leg-hit", SRC_LEG, { "line-color": C.navy, "line-opacity": 0, "line-width": 28 });
 
   const isEnd = ["in", ["get", "kind"], ["literal", ["start", "finish"]]] as never;
   const done = ["get", "done"] as never;
@@ -290,6 +299,59 @@ function addRouteLayers(map: MapLibreMap, progressKm: number) {
   }
 }
 
+/**
+ * km along the route of the point on `stage` nearest a map location, measured on the ground
+ * (local flat metres, fine over a day's leg). Done in map space, not on screen: with 3D terrain,
+ * route points off screen have no ground height loaded and project to the wrong place, which
+ * skewed the snap along long straight stretches.
+ */
+function snapToStage(stage: TrackStage, [lng, lat]: LngLat): number {
+  const kx = 111.32 * Math.cos((lat * Math.PI) / 180); // km per degree of longitude here
+  const ky = 110.57; // km per degree of latitude
+  const local = (p: LngLat) => [(p[0] - lng) * kx, (p[1] - lat) * ky];
+  let best = Infinity;
+  let bestKm = stage.startKm;
+  let [ax, ay] = local(stage.coords[0]);
+  for (let i = 1; i < stage.coords.length; i++) {
+    const [bx, by] = local(stage.coords[i]);
+    const dx = bx - ax;
+    const dy = by - ay;
+    const len2 = dx * dx + dy * dy;
+    // The tap is the origin: the nearest point on this segment to it.
+    const t = len2 > 0 ? Math.min(1, Math.max(0, -(ax * dx + ay * dy) / len2)) : 0;
+    const d = (ax + t * dx) ** 2 + (ay + t * dy) ** 2;
+    if (d < best) {
+      best = d;
+      bestKm = stage.startKm + stage.cum[i - 1] + t * (stage.cum[i] - stage.cum[i - 1]);
+    }
+    ax = bx;
+    ay = by;
+  }
+  return bestKm;
+}
+
+const clock = (ms: number) => formatNzTime(new Date(ms).toISOString());
+
+/** What the arrival popup says. */
+function etaHtml(r: EtaReading, place?: string): string {
+  if (r.kind === "passed") {
+    return `<p class="bbr-eta-time">Sam has passed here</p><p class="bbr-eta-note">He's already run this part of today's leg.</p>`;
+  }
+  if (r.kind === "near") {
+    return (
+      '<p class="bbr-eta-time">Sam is probably near here about now</p>' +
+      `<p class="bbr-eta-note">Times this close aren't shown: his position is delayed for safety.</p>`
+    );
+  }
+  const climb = r.climbM >= 20 ? `, with about ${Math.round(r.climbM / 10) * 10} m of climbing` : "";
+  return (
+    `<p class="bbr-eta-kicker">Estimated arrival${place ? ` · ${place}` : ""}</p>` +
+    `<p class="bbr-eta-time">About ${clock(r.etaMs)}</p>` +
+    `<p class="bbr-eta-window">Likely between ${clock(r.earliestMs)} and ${clock(r.latestMs)}, NZ time</p>` +
+    `<p class="bbr-eta-note">${r.km.toFixed(1)} km past his last known position${climb}. Based on his pace today, allowing for hills and breaks.</p>`
+  );
+}
+
 /** MapLibre's own gestures. Tilt and turn by drag are ours (orbitControls.ts), so dragRotate and touchPitch stay off. */
 const HANDLERS = ["scrollZoom", "boxZoom", "dragPan", "keyboard", "doubleClickZoom", "touchZoomRotate"] as const;
 
@@ -306,6 +368,7 @@ export default function RunMapCanvas(props: Props) {
   const elRef = useRef<HTMLDivElement | null>(null);
   const samRef = useRef<Marker | null>(null);
   const scrubRef = useRef<Marker | null>(null);
+  const etaPopup = useRef<Popup | null>(null);
   /** True when the next day pick came from a marker on the map (not the panel) */
   const mapPick = useRef(false);
   const [ready, setReady] = useState(false);
@@ -361,9 +424,45 @@ export default function RunMapCanvas(props: Props) {
           latest.current.onReady();
         });
 
+        /** Shows the arrival estimate for `km` along today's leg: boings in, or moves if already open. */
+        const showEta = (eta: EtaModel, km: number, place?: string) => {
+          if (!map) return;
+          const at = pointAtKm(km);
+          const html = etaHtml(estimateArrival(eta, km, Date.now()), place);
+          // On a checkpoint, the pointer stands clear of the marker; on the line, just off it.
+          const offset = place ? 20 : 8;
+          if (etaPopup.current?.isOpen()) {
+            // Already showing: it just moves to the new spot.
+            etaPopup.current.setLngLat(at).setHTML(html).setOffset(offset);
+            return;
+          }
+          // Appearing from nothing: it boings in (CSS), and the class comes off once that's played,
+          // so later updates to the same popup don't replay it.
+          const popup = new Popup({
+            className: "bbr-eta-popup bbr-eta-popup--enter",
+            maxWidth: "270px",
+            offset,
+            focusAfterOpen: false,
+            // Our click handler decides: another tap on the leg moves it, a tap elsewhere closes it.
+            closeOnClick: false,
+          })
+            .setLngLat(at)
+            .setHTML(html)
+            .addTo(map);
+          const settled = (ev: AnimationEvent) => {
+            // The pointer's quick fade ends first; wait for the popup body itself.
+            if (!(ev.target as Element).classList.contains("maplibregl-popup-content")) return;
+            popup.removeClassName("bbr-eta-popup--enter");
+            popup.getElement().removeEventListener("animationend", settled);
+          };
+          popup.getElement().addEventListener("animationend", settled);
+          etaPopup.current = popup;
+        };
+
         map.on("click", (e) => {
           if (!map || !latest.current.interactive) return;
           const { x, y } = e.point;
+          const eta = latest.current.eta;
           // Generous hit area: the markers are small and fingers are not.
           const hits = map.queryRenderedFeatures(
             [
@@ -373,6 +472,22 @@ export default function RunMapCanvas(props: Props) {
             { layers: ["bbr-towns", "bbr-ends"] },
           );
           if (!hits.length) {
+            // A tap on today's leg: an arrival estimate for that spot.
+            const leg = eta && stageByDay(eta.day);
+            const onLeg =
+              leg &&
+              map.queryRenderedFeatures(
+                [
+                  [x - 12, y - 12],
+                  [x + 12, y + 12],
+                ],
+                { layers: ["bbr-leg-hit"] },
+              ).length > 0;
+            if (eta && leg && onLeg) {
+              showEta(eta, snapToStage(leg, e.lngLat.toArray() as LngLat));
+              return;
+            }
+            etaPopup.current?.remove();
             latest.current.onSelectDay(null);
             return;
           }
@@ -382,6 +497,13 @@ export default function RunMapCanvas(props: Props) {
               return { day: Number(f.properties.day), d: (p.x - x) ** 2 + (p.y - y) ** 2 };
             })
             .sort((a, b) => a.d - b.d)[0];
+          // While he's running, today's target checkpoint gives its arrival estimate instead of
+          // opening the day.
+          if (eta && nearest.day === eta.day) {
+            showEta(eta, eta.legEndKm, ROUTE.find((r) => r.day === eta.day)?.to);
+            return;
+          }
+          etaPopup.current?.remove();
           const day = Math.max(1, nearest.day); // the start marker opens day 1
           if (day !== latest.current.selectedDay) mapPick.current = true;
           latest.current.onSelectDay(day);
@@ -394,6 +516,10 @@ export default function RunMapCanvas(props: Props) {
           map.on("mouseenter", layer, pointer(true));
           map.on("mouseleave", layer, pointer(false));
         }
+        map.on("mousemove", "bbr-leg-hit", () => {
+          if (map && latest.current.interactive && latest.current.eta) map.getCanvas().style.cursor = "pointer";
+        });
+        map.on("mouseleave", "bbr-leg-hit", pointer(false));
 
         // A drag, pinch or wheel by the visitor (not our own camera moves) leaves the preset view.
         const userMove = (e: { originalEvent?: unknown }) => {
@@ -412,6 +538,7 @@ export default function RunMapCanvas(props: Props) {
       controller.abort();
       samRef.current?.remove();
       scrubRef.current?.remove();
+      etaPopup.current?.remove();
       samRef.current = scrubRef.current = null;
       detachOrbit?.();
       map?.remove();
@@ -475,6 +602,16 @@ export default function RunMapCanvas(props: Props) {
     map.setPaintProperty("bbr-done", "line-opacity", dim);
     map.setPaintProperty("bbr-done-casing", "line-opacity", dim);
   }, [selectedDay, interactive, ready]);
+
+  /* ── Today's leg, for arrival estimates (only while Sam is running, only in full screen) ── */
+  const etaDay = interactive ? (props.eta?.day ?? null) : null;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    (map.getSource(SRC_LEG) as GeoJSONSource | undefined)?.setData(focusData(etaDay));
+    etaPopup.current?.remove(); // a new leg, or none: an old estimate no longer applies
+    etaPopup.current = null;
+  }, [etaDay, ready]);
 
   /* ── Sam: placed by distance along the planned line, never by a GPS fix ── */
   useEffect(() => {
