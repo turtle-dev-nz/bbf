@@ -15,7 +15,7 @@ import { PartnerModal } from "./PartnerModal";
 import { MobileDonateBar } from "./MobileDonateBar";
 import { ThanksToast } from "./ThanksToast";
 import { BBR_MONEY_LINE, BBR_SITE_OWNER, BBR_SOCIAL, type PartnerId } from "../data/content";
-import { LIVE_TRACKING_ON, RAISELY_EMBED_URL, SHOW_CREW, SPLIT_DONATIONS_ON } from "../config";
+import { LIVE_TRACKING_ON, PEOPLE_WITH_IDEAS_URL, RAISELY_EMBED_URL, SHOW_CREW, SPLIT_DONATIONS_ON } from "../config";
 import badge from "../../../assets/campaigns/bigBrainRun/sams-bigbrainrun27-badge-ochre.webp";
 import "../styles/base.css";
 import "../styles/campaign.css";
@@ -240,9 +240,9 @@ export function CampaignLayout({ children }: { children: ReactNode }) {
                 <button type="button" className="bbr-link-button" onClick={() => modals.openContact("general")}>
                   Get in touch
                 </button>
-                <button type="button" className="bbr-link-button" onClick={() => modals.openContact("media")}>
-                  Media enquiries
-                </button>
+                <a href={PEOPLE_WITH_IDEAS_URL} target="_blank" rel="noopener noreferrer">
+                  Media by People With Ideas
+                </a>
                 <span>Payments powered by Raisely</span>
               </div>
             </div>

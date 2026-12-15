@@ -5,7 +5,7 @@ import { useCampaignModals } from "../context/campaignModals";
 import { BBR_FACTS, BBR_SOCIAL } from "../data/content";
 import { RunCountdown } from "../components/RunCountdown";
 import { ShareButtons } from "../components/ShareButtons";
-import { LIVE_DATA_URL } from "../config";
+import { LIVE_DATA_URL, PEOPLE_WITH_IDEAS_URL } from "../config";
 import { emptySnapshot, formatNzTime, mockSnapshot, summarise, type LiveSummary } from "../live/liveData";
 import { useLiveSnapshot } from "../live/useLiveSnapshot";
 import { useSimulatedSnapshot } from "../live/useSimulatedSnapshot";
@@ -204,9 +204,14 @@ function FollowContent() {
               <button className="bbr-btn bbr-btn--ghost bbr-btn--sm" type="button" onClick={() => openContact("general")}>
                 Get in touch
               </button>
-              <button className="bbr-btn bbr-btn--ghost bbr-btn--sm" type="button" onClick={() => openContact("media")}>
-                Media enquiries
-              </button>
+              <a
+                className="bbr-btn bbr-btn--ghost bbr-btn--sm"
+                href={PEOPLE_WITH_IDEAS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Media by People With Ideas
+              </a>
             </div>
           </div>
           <div className="bbr-follow-donate">
