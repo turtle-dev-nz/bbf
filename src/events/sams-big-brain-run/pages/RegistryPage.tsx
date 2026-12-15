@@ -1,9 +1,10 @@
+import { FiArrowUpRight } from "react-icons/fi";
 import { CampaignLayout } from "../components/CampaignLayout";
 import { NoBrainer } from "../components/NoBrainer";
 import { StatsGrid } from "../sections/StatsGrid";
 import { DonationFlow } from "../sections/DonationFlow";
 import { useCampaignModals } from "../context/campaignModals";
-import { BBR_DONATION_ROUTES, BBR_GEORGIE, BBR_MONEY, BBR_REGISTRY_CARE, BBR_REGISTRY_WHAT_IF } from "../data/content";
+import { BBR_DONATION_ROUTES, BBR_GEORGIE, BBR_PARTNERS, BBR_REGISTRY_CARE, BBR_REGISTRY_WHAT_IF } from "../data/content";
 import georgieFamily from "../../../assets/campaigns/bigBrainRun/georgie-family.webp";
 import "./RegistryPage.css";
 
@@ -22,11 +23,26 @@ function RegistryContent() {
     <>
       <section className="bbr-page-hero">
         <div className="bbr-wrap bbr-wrap--narrow bbr-stack">
-          <p className="bbr-eyebrow">The registry</p>
-          <h1 className="bbr-h1">Give the registry a running start.</h1>
+          <p className="bbr-eyebrow">The registry · A patient database</p>
+          <h1 className="bbr-h1">
+            Back NANOS. <span className="bbr-title-second">Help keep research moving.</span>
+          </h1>
           <p className="bbr-lead">
-            NANOS, the New Zealand Aotearoa Neuro-Oncology Society, is working to develop a national brain tumour
-            registry. {BBR_MONEY.registryLead}
+            NANOS, the New Zealand Aotearoa Neuro-Oncology Society, is already developing a national brain tumour
+            registry to help build a stronger foundation for research in Aotearoa.
+          </p>
+          <p className="bbr-body">
+            Sam’s Big Brain Run is helping more people discover NANOS, understand its work and get behind it. We want
+            that support to last well beyond the finish line.
+          </p>
+          <p className="bbr-body">
+            Donations to NANOS through this campaign support the registry. Following and sharing its work is another way
+            to stay involved - during the run and into the future.
+          </p>
+          <p className="bbr-body">
+            <a className="bbr-text-link" href={BBR_PARTNERS.nanos.href} target="_blank" rel="noopener noreferrer">
+              Visit the NANOS website <FiArrowUpRight aria-hidden="true" style={{ verticalAlign: "-0.1em" }} />
+            </a>
           </p>
         </div>
       </section>
@@ -116,7 +132,7 @@ function RegistryContent() {
           <h2 className="bbr-h2">Something lasting, built here.</h2>
           <p className="bbr-lead bbr-muted">Sam's run lasts 25 days. What it helps start will last much longer.</p>
           <button className="bbr-btn bbr-btn--lg" type="button" onClick={openDonate}>
-            Back Sam — donate
+            No Brainer - Donate
           </button>
           <NoBrainer size="lg" />
         </div>

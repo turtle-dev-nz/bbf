@@ -18,7 +18,7 @@ import { useSheetDrag } from "./useSheetDrag";
 const km = (n: number) => `${Math.round(n).toLocaleString("en-NZ")} km`;
 const metres = (n: number) => `${Math.round(n).toLocaleString("en-NZ")} m`;
 /** Speed from the proxy's smoothed pace (seconds per km) */
-const speedKmh = (secPerKm: number) => (secPerKm > 0 ? `${(3600 / secPerKm).toFixed(1)} km/h` : "—");
+const speedKmh = (secPerKm: number) => (secPerKm > 0 ? `${(3600 / secPerKm).toFixed(1)} km/h` : "-");
 
 const clock = (ms: number) => formatNzTime(new Date(ms).toISOString());
 

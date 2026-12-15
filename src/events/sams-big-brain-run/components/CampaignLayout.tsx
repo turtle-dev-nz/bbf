@@ -14,9 +14,8 @@ import { GeorgieModal } from "./GeorgieModal";
 import { PartnerModal } from "./PartnerModal";
 import { MobileDonateBar } from "./MobileDonateBar";
 import { ThanksToast } from "./ThanksToast";
-import { NoBrainer } from "./NoBrainer";
 import { BBR_MONEY_LINE, BBR_SITE_OWNER, BBR_SOCIAL, type PartnerId } from "../data/content";
-import { LIVE_TRACKING_ON, RAISELY_EMBED_URL, SHOW_CREW, SPLIT_DONATIONS_ON } from "../config";
+import { LIVE_TRACKING_ON, PEOPLE_WITH_IDEAS_URL, RAISELY_EMBED_URL, SHOW_CREW, SPLIT_DONATIONS_ON } from "../config";
 import badge from "../../../assets/campaigns/bigBrainRun/sams-bigbrainrun27-badge-ochre.webp";
 import "../styles/base.css";
 import "../styles/campaign.css";
@@ -194,14 +193,14 @@ export function CampaignLayout({ children }: { children: ReactNode }) {
 
           <footer className="bbr-site-footer" data-hides-donate-bar>
             <div className="bbr-site-footer-top">
-              <NoBrainer size="md" tone="light" />
+              {/* <NoBrainer size="md" tone="light" /> */}
               {/* Mobile only: on desktop the header's "Back Sam" is always in view, so this would be one too many. */}
               <button
                 className="bbr-btn bbr-site-footer-donate"
                 type="button"
                 onClick={() => modals.openDonate("footer")}
               >
-                Back Sam — donate
+                No Brainer - Donate
               </button>
             </div>
 
@@ -220,18 +219,18 @@ export function CampaignLayout({ children }: { children: ReactNode }) {
               <div>
                 <h2>The Run</h2>
                 <Link to={ROUTES.theRun + "#route"}>Route</Link>
-                <Link to={ROUTES.theRun + "#documentary"}>Documentary</Link>
+                <Link to={ROUTES.theRun + "#documentary"}>The Wider Story</Link>
                 {SHOW_CREW && <Link to={ROUTES.theRun + "#crew"}>Crew</Link>}
                 <Link to={ROUTES.theRun + "#sponsors"}>Sponsors</Link>
+                <button type="button" className="bbr-link-button" onClick={() => modals.openPartner("bts")}>
+                  Our charity partner
+                </button>
               </div>
               <div>
                 <h2>Where donations go</h2>
                 <span>{BBR_MONEY_LINE}</span>
                 <button type="button" className="bbr-link-button" onClick={() => modals.openPartner("nanos")}>
                   NANOS: NZ Aotearoa Neuro-Oncology Society
-                </button>
-                <button type="button" className="bbr-link-button" onClick={() => modals.openPartner("bts")}>
-                  Funds managed by Brain Tumour Support NZ
                 </button>
                 {SPLIT_DONATIONS_ON && <span>The campaign: crew, documentary, fuel and the road</span>}
                 <Link to={ROUTES.faq}>FAQ</Link>
@@ -241,9 +240,9 @@ export function CampaignLayout({ children }: { children: ReactNode }) {
                 <button type="button" className="bbr-link-button" onClick={() => modals.openContact("general")}>
                   Get in touch
                 </button>
-                <button type="button" className="bbr-link-button" onClick={() => modals.openContact("media")}>
-                  Media enquiries
-                </button>
+                <a href={PEOPLE_WITH_IDEAS_URL} target="_blank" rel="noopener noreferrer">
+                  Media by People With Ideas
+                </a>
                 <span>Payments powered by Raisely</span>
               </div>
             </div>

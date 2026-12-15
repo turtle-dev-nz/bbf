@@ -174,6 +174,18 @@
   line-height: 1.6;
 }
 
+/* Desktop: columns as wide as their text, so the long "Where donations go" lines stay on one row. */
+@media (min-width: 861px) {
+  .bbr-site-footer-grid {
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+  }
+}
+/* Where a line still has to wrap, split it evenly. */
+.bbr-site-footer-grid :is(a, span, button) {
+  text-wrap: balance;
+}
+
 .bbr-site-footer-grid > div {
   display: flex;
   flex-direction: column;
@@ -191,9 +203,13 @@
   color: #ffffff;
 }
 
+/* Links are brighter and plain text is dimmer, so it's clear what can be clicked. */
+.bbr-site-footer-grid span {
+  color: #a39b94;
+}
 .bbr-site-footer-grid a,
 .bbr-link-button {
-  color: #d9d2cb;
+  color: #f5f0eb;
   text-decoration: none;
   display: inline-flex;
   align-items: center;

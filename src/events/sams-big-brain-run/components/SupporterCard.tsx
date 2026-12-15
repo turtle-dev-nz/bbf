@@ -62,7 +62,7 @@ export function SupporterCard({ stats }: SupporterCardProps) {
       )}
 
       <button className="bbr-btn bbr-btn--lg bbr-btn--block" type="button" onClick={() => openDonate("hero_card")}>
-        Back Sam — donate
+        No Brainer - Donate
       </button>
       <p className="bbr-supporters-note">{BBR_MONEY_LINE} · Secure payment via Raisely</p>
 

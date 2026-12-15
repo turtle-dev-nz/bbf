@@ -104,6 +104,16 @@
   line-height: 1;
 }
 
+/* Two-part hero titles: the longer second sentence is set smaller, so the title stays compact. */
+.bbr h1 .bbr-title-second {
+  display: block;
+  margin-top: 0.12em;
+  font-size: 0.62em;
+  line-height: 0.95;
+  color: inherit; /* beats the site-wide teal "h1 span" */
+  text-wrap: balance;
+}
+
 .bbr-lead {
   margin: 0;
   font-size: 1.15rem;
@@ -223,7 +233,8 @@ button.bbr-text-link {
 .bbr-text-link:hover {
   text-decoration: underline;
 }
-.bbr-section--dark .bbr-text-link {
+.bbr-section--dark .bbr-text-link,
+.bbr-page-hero .bbr-text-link {
   color: #f3a57c;
 }
 
@@ -351,7 +362,8 @@ button.bbr-text-link {
   color: #f5f0eb;
   padding-block: clamp(64px, 9vw, 96px);
 }
-.bbr-page-hero .bbr-lead {
+.bbr-page-hero .bbr-lead,
+.bbr-page-hero .bbr-body {
   color: #d9d2cb;
 }
 

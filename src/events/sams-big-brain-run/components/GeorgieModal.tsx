@@ -37,7 +37,7 @@ export function GeorgieModal({ isOpen, onClose, onDonate }: GeorgieModalProps) {
           tumour registry here in New Zealand.
         </p>
         <button className="bbr-btn" type="button" onClick={onDonate}>
-          Back Sam — donate
+          No Brainer - Donate
         </button>
       </div>
     </ReadingModal>

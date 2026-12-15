@@ -10,6 +10,9 @@ import {
 } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
+import { createRoot } from "react-dom/client";
+import { flushSync } from "react-dom";
+import { FaFlag, FaFlagCheckered } from "react-icons/fa6";
 import { ROUTE } from "../data/route";
 import { formatNzTime } from "../live/liveData";
 import { estimateArrival, type EtaModel, type EtaReading } from "./eta";
@@ -34,7 +37,7 @@ type Props = {
   /** How far the bold line is drawn, km along the planned route */
   progressKm: number;
   marker: MarkerMode;
-  /** Stage whose town marker is ringed (selected, or the active day in planned mode) */
+  /** Stage whose start marker is ringed (selected, or the active day in planned mode) */
   highlightDay: number | null;
   /** Day picked in full screen: the camera flies to that stage, tilted and side-on */
   selectedDay: number | null;
@@ -151,25 +154,63 @@ function doneData(progressKm: number) {
   return { type: "FeatureCollection" as const, features: linesUpTo(progressKm).map(lineFeature) };
 }
 
-/** One marker per stage finish (numbered with its day), plus the start. A finished day sits at its town. */
+/** The finish marker's `day`: one past the last, so marker n + 1 is always where day n ends. */
+const FINISH_DAY = STAGES.length + 1;
+
+/** One marker where each day starts, numbered with that day, plus the finish. Done once Sam has set off from it. */
 function townData(progressKm: number) {
   const point = (coordinates: LngLat, properties: Record<string, string | number | boolean>) => ({
     type: "Feature" as const,
     properties,
     geometry: { type: "Point" as const, coordinates },
   });
-  const features = [point(STAGES[0].coords[0], { kind: "start", day: 0, name: ROUTE[0].from, done: progressKm > 0 })];
-  STAGES.forEach((s, i) => {
-    features.push(
-      point(s.coords[s.coords.length - 1], {
-        kind: i === STAGES.length - 1 ? "finish" : "town",
-        day: s.day,
-        name: ROUTE.find((r) => r.day === s.day)?.to ?? "",
-        done: progressKm >= s.startKm + s.km - 0.05,
-      }),
-    );
-  });
+  const features = STAGES.map((s, i) =>
+    point(s.coords[0], {
+      kind: i === 0 ? "start" : "town",
+      day: s.day,
+      name: ROUTE.find((r) => r.day === s.day)?.from ?? "",
+      done: progressKm > s.startKm + 0.05,
+    }),
+  );
+  const last = STAGES[STAGES.length - 1];
+  features.push(
+    point(last.coords[last.coords.length - 1], {
+      kind: "finish",
+      day: FINISH_DAY,
+      name: ROUTE[ROUTE.length - 1].to,
+      done: progressKm >= last.startKm + last.km - 0.05,
+    }),
+  );
   return { type: "FeatureCollection" as const, features };
+}
+
+/** Flags beside the start and finish markers, drawn at twice their size on the map so they stay sharp. */
+const FLAGS = { "bbr-flag-start": FaFlag, "bbr-flag-finish": FaFlagCheckered };
+const FLAG_PX = 18;
+
+/** Turns the react-icons flags into map images: navy, with a white edge like the labels. */
+async function addFlagImages(map: MapLibreMap) {
+  await Promise.all(
+    Object.entries(FLAGS).map(async ([id, Icon]) => {
+      const holder = document.createElement("div");
+      const root = createRoot(holder);
+      flushSync(() => root.render(<Icon size={FLAG_PX * 2} color={C.navy} />));
+      const svg = holder.querySelector("svg")!;
+      svg.style.overflow = "visible";
+      // Room for the white edge, which is drawn behind the icon.
+      const [, , w, h] = svg.getAttribute("viewBox")!.split(" ").map(Number);
+      svg.setAttribute("viewBox", `-40 -40 ${w + 80} ${h + 80}`);
+      svg.setAttribute("stroke", C.white);
+      svg.setAttribute("stroke-width", "72");
+      svg.setAttribute("stroke-linejoin", "round");
+      svg.setAttribute("paint-order", "stroke");
+      const image = new Image(FLAG_PX * 2, FLAG_PX * 2);
+      image.src = `data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
+      root.unmount();
+      await image.decode();
+      map.addImage(id, image, { pixelRatio: 2 });
+    }),
+  );
 }
 
 function addRouteLayers(map: MapLibreMap, progressKm: number) {
@@ -206,6 +247,7 @@ function addRouteLayers(map: MapLibreMap, progressKm: number) {
   line("bbr-leg-hit", SRC_LEG, { "line-color": C.navy, "line-opacity": 0, "line-width": 28 });
 
   const isEnd = ["in", ["get", "kind"], ["literal", ["start", "finish"]]] as never;
+  const isFinish = ["==", ["get", "kind"], "finish"] as never;
   const done = ["get", "done"] as never;
   map.addLayer({
     id: "bbr-town-ring",
@@ -220,7 +262,7 @@ function addRouteLayers(map: MapLibreMap, progressKm: number) {
       "circle-stroke-width": 2.5,
     },
   });
-  // Days not reached yet: white with a navy ring and number. Done: filled orange, white number.
+  // Days not started yet: navy. Started or done: orange. White number on both.
   map.addLayer({
     id: "bbr-towns",
     type: "circle",
@@ -228,8 +270,8 @@ function addRouteLayers(map: MapLibreMap, progressKm: number) {
     filter: ["!", isEnd],
     paint: {
       "circle-radius": ["interpolate", ["linear"], ["zoom"], 4.5, 2.6, 5.6, 5.5, 7, 9, 12, 12],
-      "circle-color": ["case", done, C.accent, C.white],
-      "circle-stroke-color": ["case", done, C.white, C.navy],
+      "circle-color": ["case", done, C.accent, C.navy],
+      "circle-stroke-color": C.white,
       "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 4.5, 1, 7, 2],
     },
   });
@@ -245,14 +287,14 @@ function addRouteLayers(map: MapLibreMap, progressKm: number) {
       "circle-stroke-width": 2.5,
     },
   });
-  // Day numbers. Every marker gets one (hidden on the start and finish, and below z5.4) so each
+  // Day numbers. Every marker gets one (hidden on the finish, and below z5.4) so each
   // claims the space around it at every zoom and the base map's town names step aside.
   map.addLayer({
     id: "bbr-town-num",
     type: "symbol",
     source: SRC_TOWNS,
     layout: {
-      "text-field": ["case", isEnd, "00", ["to-string", ["get", "day"]]],
+      "text-field": ["case", isFinish, "00", ["to-string", ["get", "day"]]],
       "text-font": ["Noto Sans Bold"],
       "text-size": ["interpolate", ["linear"], ["zoom"], 4, 6, 5.4, 7.5, 7, 11, 12, 13],
       // Always drawn, and it claims the space around the marker so town names step aside.
@@ -260,8 +302,8 @@ function addRouteLayers(map: MapLibreMap, progressKm: number) {
       "text-padding": ["interpolate", ["linear"], ["zoom"], 5.4, 3, 7, 7, 12, 9],
     },
     paint: {
-      "text-color": ["case", done, C.white, C.navy],
-      "text-opacity": ["step", ["zoom"], 0, 5.4, ["case", isEnd, 0, 1]],
+      "text-color": C.white,
+      "text-opacity": ["step", ["zoom"], 0, 5.4, ["case", isFinish, 0, 1]],
     },
   });
   map.addLayer({
@@ -270,9 +312,14 @@ function addRouteLayers(map: MapLibreMap, progressKm: number) {
     source: SRC_TOWNS,
     filter: isEnd,
     layout: {
+      // Marker, then its flag, then the words; the flag steps out as the marker grows.
+      "icon-image": ["case", isFinish, "bbr-flag-finish", "bbr-flag-start"],
+      "icon-anchor": "left",
+      "icon-offset": ["interpolate", ["linear"], ["zoom"], 4.5, ["literal", [11, 0]], 12, ["literal", [19, 0]]],
+      "icon-allow-overlap": true,
       "text-field": [
         "concat",
-        ["case", ["==", ["get", "kind"], "start"], "START", "FINISH"],
+        ["case", isFinish, "FINISH", "START"],
         "\n",
         ["get", "name"],
       ],
@@ -282,14 +329,22 @@ function addRouteLayers(map: MapLibreMap, progressKm: number) {
       "text-line-height": 1.25,
       "text-anchor": "left",
       // The finish label drops below its marker, clear of the base map's own "Wellington".
-      "text-offset": ["case", ["==", ["get", "kind"], "finish"], ["literal", [1.2, 1.3]], ["literal", [1.3, 0]]],
+      "text-offset": [
+        "interpolate",
+        ["linear"],
+        ["zoom"],
+        4.5,
+        ["case", isFinish, ["literal", [2.8, 1.3]], ["literal", [2.8, 0]]],
+        12,
+        ["case", isFinish, ["literal", [3.5, 1.3]], ["literal", [3.5, 0]]],
+      ],
       "text-allow-overlap": true,
     },
     paint: { "text-color": C.navy, "text-halo-color": C.white, "text-halo-width": 2 },
   });
 
   // The start and finish labels name their towns; drop the base map's own label for them.
-  const ends = ["literal", [ROUTE[0].from, ROUTE[ROUTE.length - 1].to]];
+  const ends = ["literal", [ROUTE[0].from, ...ROUTE[ROUTE.length - 1].to.split(", ")]];
   for (const id of ["label_city", "label_town", "label_village"]) {
     const filter = map.getFilter(id);
     if (filter) map.setFilter(id, ["all", filter, ["!", ["in", ["get", "name"], ends]]] as never);
@@ -414,8 +469,10 @@ export default function RunMapCanvas(props: Props) {
         // Tile hiccups are routine; the map keeps what it has. Nothing to surface.
         map.on("error", () => {});
 
-        map.on("load", () => {
+        map.on("load", async () => {
           if (!map) return;
+          await addFlagImages(map).catch(() => {}); // a missing flag is no reason to lose the route
+          if (controller.signal.aborted) return;
           addRouteLayers(map, latest.current.progressKm);
           setReady(true);
           latest.current.onReady();
@@ -496,12 +553,12 @@ export default function RunMapCanvas(props: Props) {
             .sort((a, b) => a.d - b.d)[0];
           // While he's running, today's target checkpoint gives its arrival estimate instead of
           // opening the day.
-          if (eta && nearest.day === eta.day) {
+          if (eta && nearest.day === eta.day + 1) {
             showEta(eta, eta.legEndKm, ROUTE.find((r) => r.day === eta.day)?.to);
             return;
           }
           etaPopup.current?.remove();
-          const day = Math.max(1, nearest.day); // the start marker opens day 1
+          const day = Math.min(STAGES.length, nearest.day); // the finish marker opens the last day
           if (day !== latest.current.selectedDay) mapPick.current = true;
           latest.current.onSelectDay(day);
         });

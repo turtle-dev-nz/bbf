@@ -1,0 +1,131 @@
+.bbr-cmp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.bbr-cmp-views {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #e8e2d9;
+}
+.bbr-cmp-views button {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #1f2a33;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bbr-cmp-views button[aria-pressed="true"] {
+  background: #1f2a33;
+  color: #ffffff;
+}
+
+.bbr-cmp-map {
+  height: clamp(440px, 76vh, 820px);
+  border-radius: 18px;
+  overflow: hidden;
+  background: #bcd5e2;
+}
+.bbr-cmp-canvas {
+  width: 100%;
+  height: 100%;
+}
+.bbr-cmp-canvas .maplibregl-popup-content {
+  color: #1f2a33;
+  font-size: 0.95rem;
+}
+
+.bbr-cmp-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bbr-cmp-key li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bbr-cmp-dot {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #1f3a5f;
+  border-radius: 50%;
+}
+.bbr-cmp-dot--same {
+  background: #1f3a5f;
+}
+.bbr-cmp-dot--current {
+  background: #ffffff;
+}
+.bbr-cmp-dot--proposed {
+  border-color: #f2601f;
+  background: #f2601f;
+}
+.bbr-cmp-line {
+  width: 28px;
+  height: 2px;
+  background: #1f3a5f;
+}
+.bbr-cmp-line--proposed {
+  height: 5px;
+  background: #f2601f;
+}
+.bbr-cmp-credit {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.bbr-cmp-table-wrap {
+  overflow-x: auto;
+}
+.bbr-cmp-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.bbr-cmp-table th,
+.bbr-cmp-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(31, 42, 51, 0.15);
+  text-align: left;
+}
+.bbr-cmp-table td:nth-child(n + 3) {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.bbr-cmp-table tr.is-changed td:last-child {
+  font-weight: 700;
+}
+.bbr-cmp-table tr.is-picked {
+  background: #f3e4db;
+}
+.bbr-cmp-table .is-short {
+  color: #a12d1c;
+  font-weight: 700;
+}
+.bbr-cmp-table button {
+  min-width: 44px;
+  height: 44px;
+  border: 1.5px solid rgba(31, 42, 51, 0.45);
+  border-radius: 12px;
+  background: #ffffff;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.bbr-cmp-note {
+  display: block;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}

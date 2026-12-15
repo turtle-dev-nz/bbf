@@ -277,10 +277,10 @@ export function NZMapUnderlay() {
 
   return (
     <div className="nzmap-underlay" aria-hidden="true">
-      {/* Map image layer — transformed in CSS; canvas is drawn in this same local space. */}
+      {/* Map image layer - transformed in CSS; canvas is drawn in this same local space. */}
       <div ref={mapRef} className="nzmap-underlay__map" role="presentation">
         <div ref={imageRef} className="nzmap-underlay__image" style={{ backgroundImage: `url(${nzmapUrl})` }} />
-        {/* Trail canvas — aligns to the rendered background image rect within the map layer. */}
+        {/* Trail canvas - aligns to the rendered background image rect within the map layer. */}
         <canvas ref={canvasRef} className="nzmap-underlay__canvas" />
       </div>
     </div>

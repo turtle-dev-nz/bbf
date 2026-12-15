@@ -53,6 +53,10 @@ export const SHOW_CREW: boolean = env.VITE_SHOW_CREW === "true";
  */
 export const SHOW_LIVE_DASHBOARD: boolean = import.meta.env.DEV || import.meta.env.VITE_SHOW_LIVE_DASHBOARD === "true";
 
-export const CONTACT_EMAIL = "hello@bigbrainfoundation.org";
+/** Promo video in the documentary section (Vimeo player, square). */
+export const DOCUMENTARY_VIDEO_URL = "https://player.vimeo.com/video/1252575724?autopause=0&player_id=0&app_id=58479";
 
-export const PEOPLE_WITH_IDEAS_URL = "https://peoplewithideas.co.nz";
+/** The studio making the film. They handle media, so media links go to their contact section. */
+export const PEOPLE_WITH_IDEAS_URL = "https://peoplewithideas.co.nz/#contact";
+
+export const CONTACT_EMAIL = "hello@bigbrainfoundation.org";

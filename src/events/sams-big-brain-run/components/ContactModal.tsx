@@ -3,7 +3,7 @@ import { Modal } from "./Modal";
 import { CONTACT_EMAIL, CONTACT_FORM_URL } from "../config";
 import "./ContactModal.css";
 
-export type ContactTopic = "general" | "question" | "host" | "sponsor" | "media";
+export type ContactTopic = "general" | "question" | "host" | "sponsor";
 
 const TOPICS: Record<ContactTopic, { title: string; intro: string; label: string }> = {
   general: { title: "Get in touch", intro: "We'll get back to you as soon as we can.", label: "General" },
@@ -22,7 +22,6 @@ const TOPICS: Record<ContactTopic, { title: string; intro: string; label: string
     intro: "Interested in supporting the run with gear, food, transport or accommodation? Let's talk.",
     label: "Sponsorship",
   },
-  media: { title: "Media enquiries", intro: "For interviews, photos and press.", label: "Media" },
 };
 
 type Status = "idle" | "sending" | "sent" | "error";
