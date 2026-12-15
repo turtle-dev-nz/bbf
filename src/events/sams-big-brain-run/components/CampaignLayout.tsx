@@ -219,7 +219,7 @@ export function CampaignLayout({ children }: { children: ReactNode }) {
               <div>
                 <h2>The Run</h2>
                 <Link to={ROUTES.theRun + "#route"}>Route</Link>
-                <Link to={ROUTES.theRun + "#documentary"}>Documentary</Link>
+                <Link to={ROUTES.theRun + "#documentary"}>The Wider Story</Link>
                 {SHOW_CREW && <Link to={ROUTES.theRun + "#crew"}>Crew</Link>}
                 <Link to={ROUTES.theRun + "#sponsors"}>Sponsors</Link>
               </div>

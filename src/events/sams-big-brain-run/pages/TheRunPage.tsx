@@ -54,7 +54,7 @@ function TheRunContent() {
 
       <RouteSection />
 
-      <DocumentarySection showRunLink={false} />
+      <DocumentarySection />
 
       {SHOW_CREW && (
         <section className="bbr-section bbr-section--dark" id="crew" aria-labelledby="bbr-crew-title">
