@@ -12,8 +12,9 @@ interface DonationFlowProps {
 
 /**
  * Who handles a donation. One route: Raisely → Brain Tumour Support NZ → NANOS, in a row.
- * Two routes (SPLIT_DONATIONS_ON): Raisely on top, then "Give to NANOS" and "Help fund the
- * campaign" side by side (stacked on phones).
+ * Two routes (SPLIT_DONATIONS_ON): Raisely on top, then an arrow that forks to "Give to NANOS" and
+ * "Help fund the campaign" side by side. On phones the routes stack, and the arrow runs down the
+ * left edge and turns into each one.
  */
 export function DonationFlow({ tone = "light", title }: DonationFlowProps) {
   const routes = BBR_DONATION_ROUTES;
@@ -30,15 +31,22 @@ export function DonationFlow({ tone = "light", title }: DonationFlowProps) {
         </ol>
       ) : (
         <div className="bbr-flow-split">
-          <ol className="bbr-flow-steps">
+          <ol className="bbr-flow-steps bbr-flow-start">
             <Step step={BBR_FLOW_START} />
           </ol>
-          <p className="bbr-flow-choice">
-            <span aria-hidden="true">↓</span> You choose where it goes: one, the other, or split between both
-          </p>
+          <div className="bbr-flow-choice">
+            <span className="bbr-flow-branch bbr-flow-branch--left" aria-hidden="true" />
+            <span className="bbr-flow-branch bbr-flow-branch--right" aria-hidden="true" />
+            <p>You choose where it goes: one, the other, or split between both</p>
+          </div>
           <div className="bbr-flow-routes">
             {routes.map((route) => (
               <section className="bbr-flow-route" key={route.id} aria-label={route.label}>
+                <span className="bbr-flow-head" aria-hidden="true">
+                  <svg viewBox="0 0 24 14">
+                    <path d="M3 2 L12 11 L21 2" />
+                  </svg>
+                </span>
                 <p className="bbr-flow-route-label">{route.label}</p>
                 <ol className="bbr-flow-steps bbr-flow-steps--column">
                   {route.steps.map((step) => (

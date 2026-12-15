@@ -122,7 +122,19 @@
   color: var(--bbr-muted-strong);
 }
 
-@media (max-width: 860px) {
+/* Only for the stacked layout below: beside the map, every day is always listed. */
+.bbr-route-list .bbr-stages-toggle {
+  display: none;
+}
+
+/* Where the map and list no longer fit side by side. */
+@media (max-width: 940px) {
+  .bbr-route-list .bbr-stages-toggle {
+    display: inline-flex;
+  }
+  .bbr-stages--short li:nth-child(n + 7) {
+    display: none;
+  }
   .bbr-route-map {
     position: static;
   }

@@ -250,8 +250,36 @@
     display: flex;
   }
 
+  /* Slides open by growing from zero height. Hidden with visibility so closed links can't be tabbed to. */
+  .navbar__mobile-menu {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    padding-block: 0;
+    border-top-width: 0;
+    transition:
+      grid-template-rows 0.28s cubic-bezier(0.2, 0.8, 0.25, 1),
+      padding 0.28s cubic-bezier(0.2, 0.8, 0.25, 1),
+      visibility 0s linear 0.28s;
+  }
+
+  .navbar__mobile-links {
+    min-height: 0;
+    overflow: hidden;
+  }
+
   .navbar__mobile-menu--open {
-    display: flex;
+    grid-template-rows: 1fr;
+    visibility: visible;
+    padding-block: var(--space-4) var(--space-6);
+    border-top-width: 1px;
+    transition-delay: 0s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .navbar__mobile-menu {
+      transition: none;
+    }
   }
 
   .navbar__logo {
