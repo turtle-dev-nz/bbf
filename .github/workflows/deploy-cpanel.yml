@@ -48,6 +48,10 @@ jobs:
       # `npm run build` runs `tsc -b` first, so type errors still block the deploy.
       - name: Build (production, indexable)
         run: npm run build
+        env:
+          # Public ID, set under Settings → Secrets and variables → Actions → Variables.
+          # Left unset, the site builds without analytics or a cookie banner.
+          VITE_GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
 
       - name: Sanity-check build
         run: |

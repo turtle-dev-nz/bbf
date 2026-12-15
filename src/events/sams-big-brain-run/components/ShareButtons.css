@@ -1,0 +1,52 @@
+.bbr-share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bbr-share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.bbr-share-btn svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.bbr-share--light {
+  color: var(--bbr-text);
+}
+.bbr-share--light .bbr-share-btn {
+  border-color: rgba(31, 42, 51, 0.3);
+}
+.bbr-share--light .bbr-share-btn:hover {
+  background: rgba(31, 42, 51, 0.06);
+}
+
+.bbr-share--dark {
+  color: #ffffff;
+}
+.bbr-share--dark .bbr-share-btn {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+.bbr-share--dark .bbr-share-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.bbr-share-btn--main {
+  font-weight: 700;
+}

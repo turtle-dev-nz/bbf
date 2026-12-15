@@ -1,0 +1,48 @@
+.bbr-donate-bar {
+  position: fixed;
+  z-index: 90; /* under the sticky header (100) and modals */
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: var(--bbr-ink);
+  color: #f5f0eb;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25);
+  transform: translateY(110%);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.bbr-donate-bar.is-visible {
+  transform: none;
+}
+
+@media (max-width: 860px) {
+  .bbr-donate-bar {
+    display: flex;
+  }
+}
+
+.bbr-donate-bar-text {
+  font-size: 0.92rem;
+  color: #d9d2cb;
+}
+.bbr-donate-bar-text strong {
+  font-family: var(--bbr-font-display);
+  font-size: 1.25rem;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+}
+
+.bbr-donate-bar .bbr-btn {
+  flex: none;
+  padding-inline: 28px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bbr-donate-bar {
+    transition: none;
+  }
+}

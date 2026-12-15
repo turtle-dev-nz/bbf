@@ -5,14 +5,6 @@
    .bbr to avoid bleeding into other pages.
 ───────────────────────────────────────── */
 
-@font-face {
-  font-family: "Avallon Alt";
-  src: url("../../../assets/fonts/avallon-alt.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 /* ── Variables ── */
 .bbr {
   --bbr-bg: #f7f3ee;
@@ -22,19 +14,27 @@
   --bbr-muted: #8a7e77;
   --bbr-accent: #c75a2c;
   --bbr-accent-lt: #e0733e;
+  /* AA-contrast accent for text and button fills (white on this is 5.2:1) */
+  --bbr-accent-strong: #b04e24;
+  --bbr-accent-strong-hover: #8a3c1b;
+  --bbr-ink: #1a242c;
+  --bbr-ink-2: #233039;
+  --bbr-muted-strong: #5f5650;
   --bbr-border: rgba(31, 42, 51, 0.1);
   --bbr-modal-bg: #1a242c;
   --bbr-modal-text: #f5f0eb;
   --bbr-modal-muted: rgba(245, 240, 235, 0.45);
   --bbr-font-display: "Barlow Condensed", sans-serif;
-  --bbr-font-secondary: "Avallon Alt", "Barlow Condensed", sans-serif;
+  /* Was the Avallon Alt script face; removed (licence unknown). Kept as an alias so old rules still resolve. */
+  --bbr-font-secondary: var(--bbr-font-display);
   --bbr-font-body: "Inter", system-ui, sans-serif;
 
   font-family: var(--bbr-font-body);
   background: transparent;
   color: var(--bbr-text);
   min-height: 100svh;
-  overflow-x: hidden;
+  /* clip, not hidden: hidden makes .bbr a scroll container and breaks position: sticky */
+  overflow-x: clip;
   /* Override global body font inherited from coreVariables */
   -webkit-font-smoothing: antialiased;
 }

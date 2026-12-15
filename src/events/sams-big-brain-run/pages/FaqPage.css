@@ -1,0 +1,100 @@
+.bbr-faq {
+  border-top: 1px solid rgba(31, 42, 51, 0.15);
+}
+
+.bbr-faq details {
+  border-bottom: 1px solid rgba(31, 42, 51, 0.15);
+}
+
+.bbr-faq summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 0;
+  cursor: pointer;
+  font-family: var(--bbr-font-display);
+  font-weight: 700;
+  font-size: clamp(1.4rem, 2.6vw, 1.7rem);
+  line-height: 1.15;
+}
+.bbr-faq summary::-webkit-details-marker {
+  display: none;
+}
+.bbr-faq summary::after {
+  content: "+";
+  flex: none;
+  font-size: 1.8rem;
+  line-height: 1;
+  color: var(--bbr-accent-strong);
+  transition: transform 0.2s;
+}
+.bbr-faq details[open] summary::after {
+  transform: rotate(45deg);
+}
+
+/* Padding, not margin: a bottom margin collapses out of the animated ::details-content box,
+   so it isn't counted while the height animates and then snaps in at the end. */
+.bbr-faq details p {
+  margin: 0;
+  padding-bottom: 22px;
+  max-width: 64ch;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: #3a332f;
+}
+
+.bbr-faq-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 32px;
+  border-radius: 18px;
+  background: var(--bbr-ink);
+  color: #f5f0eb;
+}
+.bbr-faq-ask .bbr-body {
+  color: #d9d2cb;
+}
+
+/* Smooth open/close where supported (Chromium today); other browsers open instantly, as before. */
+@supports selector(::details-content) {
+  .bbr-faq details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 0.35s cubic-bezier(0.2, 0.9, 0.25, 1),
+      content-visibility 0.35s allow-discrete;
+  }
+  .bbr-faq details[open]::details-content {
+    block-size: auto;
+  }
+}
+@supports (interpolate-size: allow-keywords) {
+  .bbr-faq {
+    interpolate-size: allow-keywords;
+  }
+}
+
+.bbr-faq details[open] p {
+  animation: bbr-faq-in 0.35s ease 0.05s both;
+}
+@keyframes bbr-faq-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bbr-faq details::details-content,
+  .bbr-faq summary::after {
+    transition: none;
+  }
+  .bbr-faq details[open] p {
+    animation: none;
+  }
+}
