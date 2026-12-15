@@ -8,6 +8,7 @@ import vwLogo from "../../../assets/campaigns/bigBrainRun/sponsors/vw-logo.png";
 import neversecondLogo from "../../../assets/campaigns/bigBrainRun/sponsors/nvr2nd-logo.webp";
 import southlandLogo from "../../../assets/campaigns/bigBrainRun/sponsors/southland-logo.webp";
 import btsLogo from "../../../assets/campaigns/bigBrainRun/sponsors/brain-tumour-support-logo.png";
+import raiselyIcon from "../../../assets/campaigns/bigBrainRun/sponsors/raisely-icon.webp";
 import nanosLogo from "../../../assets/campaigns/bigBrainRun/sponsors/nanos-logo.webp";
 import badgeLogo from "../../../assets/campaigns/bigBrainRun/sams-bigbrainrun27-badge-ochre.webp";
 import { SPLIT_DONATIONS_ON } from "../config";
@@ -115,10 +116,24 @@ export const BBR_PARTNERS: Record<
   },
 };
 
-export type FlowStep = { id: string; name: string; role: string; partner?: PartnerId; logoSrc?: string };
+export type FlowStep = {
+  id: string;
+  name: string;
+  role: string;
+  partner?: PartnerId;
+  logoSrc?: string;
+  /** Shown beside the step, in the same card: "In partnership with ...". They don't handle the money. */
+  inPartnershipWith?: PartnerId;
+};
 
 /** Every donation starts here. */
-export const BBR_FLOW_START: FlowStep = { id: "raisely", name: "Raisely", role: "Secure online payment" };
+export const BBR_FLOW_START: FlowStep = {
+  id: "raisely",
+  name: "Raisely",
+  role: "Secure online donation",
+  logoSrc: raiselyIcon,
+  inPartnershipWith: "bts",
+};
 
 /**
  * Where a donation goes after Raisely. One route (NANOS) normally; two when SPLIT_DONATIONS_ON.

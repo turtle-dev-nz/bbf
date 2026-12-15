@@ -63,24 +63,50 @@ export function DonationFlow({ tone = "light", title }: DonationFlowProps) {
 }
 
 function Step({ step }: { step: FlowStep }) {
+  const beside = step.inPartnershipWith;
+  if (!beside) {
+    return (
+      <li className="bbr-flow-step">
+        <StepBody step={step} />
+      </li>
+    );
+  }
+  return (
+    <li className="bbr-flow-step bbr-flow-step--pair">
+      <div className="bbr-flow-half">
+        <StepBody step={step} />
+      </div>
+      <div className="bbr-flow-half">
+        <StepBody
+          step={{ id: beside, name: BBR_PARTNERS[beside].name, role: "In partnership with", partner: beside }}
+          roleFirst
+        />
+      </div>
+    </li>
+  );
+}
+
+function StepBody({ step, roleFirst = false }: { step: FlowStep; roleFirst?: boolean }) {
   const { openPartner } = useCampaignModals();
   const partner = step.partner ? BBR_PARTNERS[step.partner] : undefined;
   const logo = partner?.logoSrc ?? step.logoSrc;
+  const role = <span className="bbr-flow-role">{step.role}</span>;
 
   return (
-    <li className="bbr-flow-step">
+    <>
       <span className="bbr-flow-mark" aria-hidden="true">
         {logo ? <img src={logo} alt="" /> : <FiLock size={22} />}
       </span>
       <span className="bbr-flow-text">
+        {roleFirst && role}
         <span className="bbr-flow-name">{step.name}</span>
-        <span className="bbr-flow-role">{step.role}</span>
+        {!roleFirst && role}
         {step.partner && partner && (
           <button className="bbr-flow-more" type="button" onClick={() => openPartner(step.partner!)}>
             <FiInfo aria-hidden="true" /> About {partner.shortName}
           </button>
         )}
       </span>
-    </li>
+    </>
   );
 }
