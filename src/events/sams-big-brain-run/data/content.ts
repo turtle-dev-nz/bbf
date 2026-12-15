@@ -285,11 +285,11 @@ export const BBR_FAQS = [
   SPLIT
     ? {
         q: "Where does my donation go?",
-        a: "You choose on the donation form. You can give to NANOS, the New Zealand Aotearoa Neuro-Oncology Society, to support its work developing a national brain tumour registry; to the campaign, which pays for the run itself; or split your donation between the two. Payments are processed securely by Raisely, and every dollar given to NANOS goes straight to NANOS. [Confirm: Raisely fees and who issues receipts.]",
+        a: "You choose on the donation form. You can give to NANOS, the New Zealand Aotearoa Neuro-Oncology Society, to support its work developing a national brain tumour registry; to the campaign, which pays for the run itself; or split your donation between the two. Payments are processed securely by Raisely, and every dollar given to NANOS goes straight to NANOS.",
       }
     : {
         q: "Where does my donation go?",
-        a: "100% of donations made through this site go to NANOS, the New Zealand Aotearoa Neuro-Oncology Society, to support its work developing a national brain tumour registry. Payments are processed securely by Raisely and go straight to NANOS. [Confirm: Raisely fees and who issues receipts.]",
+        a: "100% of donations made through this site go to NANOS, the New Zealand Aotearoa Neuro-Oncology Society, to support its work developing a national brain tumour registry. Payments are processed securely by Raisely and go straight to NANOS.",
       },
   ...(SPLIT
     ? [
@@ -323,7 +323,8 @@ export const BBR_FAQS = [
     q: "Will people's information be protected?",
     a: "Yes. The registry is being designed around privacy, informed consent and Māori data sovereignty. Anything shared publicly would be reports and summaries that protect people's identities, never individual records.",
   },
-  { q: "Is my donation tax-deductible?", a: "[Confirm with NANOS.]" },
+  //TODO: UNCOMMENT AND GET ANSWER
+  // { q: "Is my donation tax-deductible?", a: "[Confirm with NANOS.]" },
   {
     q: "Can I run with Sam?",
     a: "Sam runs with his support crew only, so we're not able to have members of the public join him on the road. You can still cheer from the roadside as he comes through your town, or back him with a donation.",
