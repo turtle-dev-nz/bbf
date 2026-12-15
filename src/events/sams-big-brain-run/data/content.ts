@@ -69,7 +69,7 @@ export const BBR_MONEY_LINE = BBR_MONEY.line;
 export const BBR_CAMPAIGN_FUND = {
   label: "Help fund the campaign",
   name: "Sam's Big Brain Run campaign",
-  role: "Pays for the run itself: the support crew, filming the documentary, the people on the road, fuel and whatever else the crew needs.",
+  role: "Puts brain cancer in front of the whole country: 25 ultramarathons, a documentary, and the publicity and crew that make it possible.",
   logoSrc: badgeLogo,
 } as const;
 
@@ -285,7 +285,12 @@ export const BBR_FAQS = [
   SPLIT
     ? {
         q: "Where does my donation go?",
-        a: "You choose on the donation form. You can give to NANOS, the New Zealand Aotearoa Neuro-Oncology Society, to support its work developing a national brain tumour registry; to the campaign, which pays for the run itself; or split your donation between the two. Payments are processed securely by Raisely, and every dollar given to NANOS goes straight to NANOS.",
+        a: [
+          "That's up to you. On the donation form you can choose either of these, or split your donation between them:",
+          "NANOS, the New Zealand Aotearoa Neuro-Oncology Society. This supports its work developing a national brain tumour registry.",
+          "Sam's Big Brain Run campaign. This helps put brain cancer in front of the whole country, through 25 ultramarathons, a documentary and a nationwide push to get people talking. It funds the filming, publicity, travel and crew that make it possible.",
+          "Payments are processed securely by Raisely. Every dollar given to NANOS goes straight to NANOS.",
+        ].join("\n\n"),
       }
     : {
         q: "Where does my donation go?",
@@ -295,7 +300,7 @@ export const BBR_FAQS = [
     ? [
         {
           q: "What does funding the campaign pay for?",
-          a: "The run itself: the support crew, filming the documentary, the people on the road with Sam, fuel, and whatever else the crew needs to get Sam from Cape Reinga to Wellington.",
+          a: "Getting brain cancer seen and talked about across New Zealand. Your support helps film the documentary, share the stories of people living with brain cancer, and bring the campaign to media and communities along the way. It also keeps Sam and his crew on the road from Cape Reinga to Wellington, covering travel, food and accommodation.",
         },
       ]
     : []),

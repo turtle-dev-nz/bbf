@@ -98,3 +98,8 @@
     animation: none;
   }
 }
+
+/* Longer answers are split into paragraphs with blank lines in the text. */
+.bbr-faq details > p {
+  white-space: pre-line;
+}

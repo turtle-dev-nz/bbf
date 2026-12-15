@@ -232,7 +232,7 @@ export function CampaignLayout({ children }: { children: ReactNode }) {
                 <button type="button" className="bbr-link-button" onClick={() => modals.openPartner("nanos")}>
                   NANOS: NZ Aotearoa Neuro-Oncology Society
                 </button>
-                {SPLIT_DONATIONS_ON && <span>The campaign: crew, documentary, fuel and the road</span>}
+                {SPLIT_DONATIONS_ON && <span>The brain tumour awareness campaign</span>}
                 <Link to={ROUTES.faq}>FAQ</Link>
               </div>
               <div>
