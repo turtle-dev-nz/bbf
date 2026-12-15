@@ -233,7 +233,8 @@ button.bbr-text-link {
 .bbr-text-link:hover {
   text-decoration: underline;
 }
-.bbr-section--dark .bbr-text-link {
+.bbr-section--dark .bbr-text-link,
+.bbr-page-hero .bbr-text-link {
   color: #f3a57c;
 }
 
@@ -361,7 +362,8 @@ button.bbr-text-link {
   color: #f5f0eb;
   padding-block: clamp(64px, 9vw, 96px);
 }
-.bbr-page-hero .bbr-lead {
+.bbr-page-hero .bbr-lead,
+.bbr-page-hero .bbr-body {
   color: #d9d2cb;
 }
 

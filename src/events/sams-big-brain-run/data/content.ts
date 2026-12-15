@@ -51,7 +51,6 @@ export const BBR_MONEY = SPLIT
       /** Above the Raisely form. */
       formNote: "Choose NANOS, the campaign or both on the form",
       raisedLabel: "raised so far",
-      registryLead: "Every dollar given to NANOS through Sam's run goes to that work.",
       metaSentence: "Give to NANOS, the campaign, or both.",
     }
   : {
@@ -60,7 +59,6 @@ export const BBR_MONEY = SPLIT
       finalAsk: "Every donation goes to NANOS to help get the registry moving.",
       formNote: "100% of donations go to NANOS, via Brain Tumour Support NZ",
       raisedLabel: "raised for NANOS so far",
-      registryLead: "Every dollar donated through Sam's run goes to that work.",
       metaSentence: "100% of donations go to NANOS.",
     };
 
