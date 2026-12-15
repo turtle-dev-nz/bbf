@@ -43,4 +43,14 @@ function noIndex(): Plugin {
 export default defineConfig(({ mode }) => ({
   base: "/",
   plugins: [react(), mode === "staging" && noIndex()],
+  build: {
+    rolldownOptions: {
+      output: {
+        // The production server sends .mjs files without a JavaScript content type, and browsers
+        // refuse to run those. MapLibre's worker is an .mjs file, so it's emitted as .js instead.
+        assetFileNames: ({ names }) =>
+          names.some((name) => name.endsWith(".mjs")) ? "assets/[name]-[hash].js" : "assets/[name]-[hash][extname]",
+      },
+    },
+  },
 }));
