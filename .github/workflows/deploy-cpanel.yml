@@ -57,6 +57,10 @@ jobs:
         run: |
           test -f dist/index.html
           test -f dist/.htaccess
+          if find dist -name '*.mjs' | grep -q .; then
+            echo "::error::Build contains .mjs files, which the production server doesn't serve as JavaScript (see vite.config.ts)"
+            exit 1
+          fi
           if grep -q 'name="robots" content="noindex' dist/index.html; then
             echo "::error::Production build contains noindex - refusing to deploy"
             exit 1
@@ -75,3 +79,11 @@ jobs:
           # account is created with public_html as its home, so this is ./
           # If you're given the main cPanel login instead, change to ./public_html/
           server-dir: ./
+          # The server already has a working .htaccess (page routing, and maybe host settings such as
+          # the HTTPS redirect), and nobody here has cPanel access to restore it, so leave it alone.
+          # The first three are the action's defaults, which setting "exclude" would otherwise drop.
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            **/.htaccess

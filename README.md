@@ -35,5 +35,8 @@ Run **Actions → Deploy to cPanel → Run workflow** on GitHub. It builds in pr
 To check the FTP login first, run **Actions → Test cPanel FTP**, or `bash scripts/test-ftp.sh` locally.
 Neither deploys anything.
 
+The deploy doesn't touch the `.htaccess` already on the server, so changes to `public/.htaccess` won't
+reach production.
+
 After a deploy, reset the cache in cPanel so visitors get the latest version (setting location TBD —
 update this note once found).
