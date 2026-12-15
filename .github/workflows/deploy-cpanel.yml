@@ -14,6 +14,11 @@ name: Deploy to cPanel
 
 on:
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview only: list what would be uploaded, replaced or deleted, without changing the live site"
+        type: boolean
+        default: false
   # push:
   #   branches: [main]
 
@@ -79,6 +84,10 @@ jobs:
           # account is created with public_html as its home, so this is ./
           # If you're given the main cPanel login instead, change to ./public_html/
           server-dir: ./
+          dry-run: ${{ inputs.dry_run || false }}
+          # Files this workflow didn't upload (e.g. images used in emails) are never deleted: it only
+          # removes files listed in its own .ftp-deploy-sync-state.json. Never set dangerous-clean-slate,
+          # which wipes the whole folder.
           # The server already has a working .htaccess (page routing, and maybe host settings such as
           # the HTTPS redirect), and nobody here has cPanel access to restore it, so leave it alone.
           # The first three are the action's defaults, which setting "exclude" would otherwise drop.
