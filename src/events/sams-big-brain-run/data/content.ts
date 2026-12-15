@@ -24,7 +24,7 @@ export const BBR_FACTS = {
   /**
    * Headline distance: the final route's 1,158.9 km of running (V3 mapbook, Dec 2026), rounded.
    */
-  distanceKm: 1160,
+  distanceKm: 1151,
   start: "Cape Reinga",
   finish: "Wellington",
   when: "January 2027",
