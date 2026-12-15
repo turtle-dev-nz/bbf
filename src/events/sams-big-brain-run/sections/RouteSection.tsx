@@ -5,21 +5,21 @@ import { usePrefersReducedMotion } from "../hooks/motion";
 import { RunMap } from "../map/RunMap";
 import "./RouteSection.css";
 
-const PREVIEW_COUNT = 6;
-
 /**
  * Route map + town-to-town list.
  *
  * As the list scrolls past the middle of the screen, a trail fills down the rail and the
  * current day is highlighted. The map (planned-route mode, no live data) draws the route
  * up to the end of `activeDay` and rings that day's town.
+ *
+ * Beside the map (desktop) the whole list is always open, so scrolling past plays the full run.
+ * Stacked (phones), RouteSection.css shows the first few days until "Show all" is pressed.
  */
 export function RouteSection() {
   const [expanded, setExpanded] = useState(false);
   const [activeDay, setActiveDay] = useState(0);
   const listRef = useRef<HTMLOListElement>(null);
   const reduced = usePrefersReducedMotion();
-  const stages = expanded ? ROUTE : ROUTE.slice(0, PREVIEW_COUNT);
   const active = ROUTE.find((s) => s.day === activeDay);
   const kmToActive = ROUTE.filter((s) => s.day <= activeDay).reduce((sum, s) => sum + s.km, 0);
 
@@ -38,7 +38,7 @@ export function RouteSection() {
     );
     list.querySelectorAll("li").forEach((li) => observer.observe(li));
     return () => observer.disconnect();
-  }, [expanded]);
+  }, []);
 
   // Trail length: down to the middle of the active row (written straight to a CSS variable).
   useEffect(() => {
@@ -73,10 +73,10 @@ export function RouteSection() {
           </p>
           <ol
             ref={listRef}
-            className={`bbr-stages${reduced ? " bbr-stages--static" : ""}`}
+            className={`bbr-stages${reduced ? " bbr-stages--static" : ""}${expanded ? "" : " bbr-stages--short"}`}
             id="bbr-stages"
           >
-            {stages.map((s) => (
+            {ROUTE.map((s) => (
               <li
                 key={s.day}
                 data-day={s.day}
@@ -93,7 +93,7 @@ export function RouteSection() {
             ))}
           </ol>
           <button
-            className="bbr-btn bbr-btn--ghost bbr-btn--sm"
+            className="bbr-btn bbr-btn--ghost bbr-btn--sm bbr-stages-toggle"
             type="button"
             aria-expanded={expanded}
             aria-controls="bbr-stages"

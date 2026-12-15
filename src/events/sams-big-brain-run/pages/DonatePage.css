@@ -81,6 +81,25 @@
   color: #ece5de;
 }
 
+/* Phones: tighter, so the donate button in the card is on the first screen. */
+@media (max-width: 600px) {
+  .bbr-donate-hero-inner {
+    padding-top: 20px;
+    gap: 18px;
+  }
+  .bbr-donate-hero-copy {
+    gap: 10px;
+  }
+  .bbr-donate-hero-eyebrow {
+    font-size: clamp(0.8rem, 3.8vw, 0.95rem);
+    letter-spacing: 0.05em;
+  }
+  .bbr-donate-hero-body {
+    font-size: 1.02rem;
+    line-height: 1.5;
+  }
+}
+
 /* ── Why Sam runs ── */
 .bbr-why-photo {
   flex: 1 1 300px !important;

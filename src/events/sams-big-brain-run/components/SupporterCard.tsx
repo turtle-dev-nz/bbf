@@ -17,11 +17,16 @@ function initialOf(name: string) {
   return ch ? ch.toUpperCase() : "♥";
 }
 
-/** People-first progress: supporter count and latest backers, dollars second. */
+/** Progress and the ask together at the top (so the button is on the first screen on phones), then latest backers. */
 export function SupporterCard({ stats }: SupporterCardProps) {
   const { openDonate } = useCampaignModals();
   const latest = stats.recent.slice(0, 3);
-  const hasCount = stats.supporterCount !== null;
+  const hasCount = stats.supporterCount !== null && stats.supporterCount > 0;
+  const hasTotal = !stats.failed && stats.total > 0;
+  const total = fmt(stats.total);
+  const count = (stats.supporterCount ?? 0).toLocaleString("en-NZ");
+  // Long figures ("$100,250" and "1,204") need smaller type to share the row.
+  const compact = total.length + count.length > 9;
   const reduced = usePrefersReducedMotion();
   const { listRef, itemRef } = useFlipList<HTMLUListElement, HTMLLIElement>(latest.map(supporterKey), reduced);
 
@@ -32,21 +37,34 @@ export function SupporterCard({ stats }: SupporterCardProps) {
           <span />
           <span />
         </div>
-      ) : hasCount ? (
-        <div className="bbr-supporters-count">
-          <Odometer className="bbr-supporters-number" value={stats.supporterCount!.toLocaleString("en-NZ")} />
-          <span className="bbr-supporters-label">
-            {stats.supporterCount === 1 ? "person is backing Sam" : "people are backing Sam"}
-          </span>
+      ) : hasTotal || hasCount ? (
+        <div className={`bbr-supporters-stats${compact ? " bbr-supporters-stats--compact" : ""}`}>
+          {hasTotal && (
+            <div className="bbr-supporters-stat">
+              <Odometer className="bbr-supporters-number" value={total} />
+              <span className="bbr-supporters-label">{BBR_MONEY.raisedLabel}</span>
+            </div>
+          )}
+          {hasCount && (
+            <div className="bbr-supporters-stat">
+              <Odometer className="bbr-supporters-number" value={count} />
+              <span className="bbr-supporters-label">
+                <span className="bbr-visually-hidden">{stats.supporterCount === 1 ? "person " : "people "}</span>
+                backing Sam
+              </span>
+            </div>
+          )}
         </div>
       ) : (
-        <div className="bbr-supporters-count">
-          {/* No supporter count from the stats feed: only say "be one of the first" if nothing's been raised. */}
-          <span className="bbr-supporters-label">
-            {stats.total > 0 ? "Join the people backing Sam" : "Be one of the first to back Sam"}
-          </span>
-        </div>
+        <p className="bbr-supporters-prompt">
+          {stats.failed ? "Join the people backing Sam" : "Be one of the first to back Sam"}
+        </p>
       )}
+
+      <button className="bbr-btn bbr-btn--lg bbr-btn--block" type="button" onClick={() => openDonate("hero_card")}>
+        Back Sam — donate
+      </button>
+      <p className="bbr-supporters-note">{BBR_MONEY_LINE} · Secure payment via Raisely</p>
 
       {latest.length > 0 && (
         <ul ref={listRef} className="bbr-supporters-list" aria-label="Latest supporters" aria-live="polite">
@@ -63,17 +81,6 @@ export function SupporterCard({ stats }: SupporterCardProps) {
           ))}
         </ul>
       )}
-
-      {!stats.isLoading && !stats.failed && stats.total > 0 && (
-        <p className="bbr-supporters-total">
-          <strong>{fmt(stats.total)}</strong> {BBR_MONEY.raisedLabel}
-        </p>
-      )}
-
-      <button className="bbr-btn bbr-btn--lg bbr-btn--block" type="button" onClick={() => openDonate("hero_card")}>
-        Back Sam — donate
-      </button>
-      <p className="bbr-supporters-note">{BBR_MONEY_LINE} · Secure payment via Raisely</p>
     </aside>
   );
 }

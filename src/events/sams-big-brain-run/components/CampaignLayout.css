@@ -92,8 +92,13 @@
   .bbr-menu-toggle {
     display: inline-flex;
   }
+  /* Slides down from under the header. Hidden with visibility so closed links can't be tabbed to. */
   .bbr-nav-links {
-    display: none;
+    visibility: hidden;
+    clip-path: inset(0 0 100% 0);
+    transition:
+      clip-path 0.28s cubic-bezier(0.2, 0.8, 0.25, 1),
+      visibility 0s linear 0.28s;
     position: absolute;
     top: 100%;
     left: 0;
@@ -107,7 +112,14 @@
     box-shadow: 0 16px 30px rgba(0, 0, 0, 0.25);
   }
   .bbr-nav-links.open {
-    display: flex;
+    visibility: visible;
+    clip-path: inset(0 0 -48px 0); /* past the bottom edge, so the shadow isn't cut off */
+    transition-delay: 0s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bbr-nav-links {
+      transition: none;
+    }
   }
   .bbr-nav-link {
     padding: 14px 0;
