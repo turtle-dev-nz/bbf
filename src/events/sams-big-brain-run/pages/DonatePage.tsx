@@ -5,7 +5,7 @@ import { SupporterCard } from "../components/SupporterCard";
 import { MessagesWall } from "../components/MessagesWall";
 import { NoBrainer } from "../components/NoBrainer";
 import { Odometer } from "../components/Odometer";
-import { DocumentarySection } from "../sections/DocumentarySection";
+import { NanosSection } from "../sections/NanosSection";
 import { StatsGrid } from "../sections/StatsGrid";
 import { DonationFlow } from "../sections/DonationFlow";
 import { SponsorsSection } from "../sections/SponsorsSection";
@@ -60,9 +60,8 @@ function DonateContent() {
               Starts {BBR_FACTS.startDate} · {BBR_FACTS.start} to {BBR_FACTS.finish}
             </p>
             <h1 className="bbr-donate-hero-title">
-              Back Sam.
-              <br />
-              Back the Run.
+              One Runner.{" "}
+              <span className="bbr-title-second">A whole country behind change.</span>
             </h1>
             <p className="bbr-donate-hero-sub">
               {BBR_FACTS.ultras} ultramarathons in {BBR_FACTS.days} days.
@@ -73,6 +72,7 @@ function DonateContent() {
               Sam's running the length of the North Island to change brain cancer in New Zealand from terminal to
               treatable.
             </p>
+            <p className="bbr-donate-hero-partner">In partnership with Brain Tumour Support NZ.</p>
           </div>
           <div className="bbr-donate-hero-card" data-hides-donate-bar>
             <SupporterCard stats={stats} />
@@ -128,7 +128,7 @@ function DonateContent() {
         </div>
       </section>
 
-      <DocumentarySection />
+      <NanosSection />
 
       {/* WHY IT MATTERS */}
       <section className="bbr-section bbr-section--mid" aria-labelledby="bbr-matters-title">

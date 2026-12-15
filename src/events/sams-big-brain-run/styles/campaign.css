@@ -104,6 +104,16 @@
   line-height: 1;
 }
 
+/* Two-part hero titles: the longer second sentence is set smaller, so the title stays compact. */
+.bbr h1 .bbr-title-second {
+  display: block;
+  margin-top: 0.12em;
+  font-size: 0.62em;
+  line-height: 0.95;
+  color: inherit; /* beats the site-wide teal "h1 span" */
+  text-wrap: balance;
+}
+
 .bbr-lead {
   margin: 0;
   font-size: 1.15rem;

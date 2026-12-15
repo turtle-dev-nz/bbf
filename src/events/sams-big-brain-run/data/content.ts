@@ -45,7 +45,7 @@ export const BBR_MONEY = SPLIT
   ? {
       /** Short line: footer, under donate buttons. */
       line: "Give to NANOS, the campaign, or both",
-      heroSub: "Give to NANOS for brain cancer research, or help fund the run.",
+      heroSub: "A reason for all of us to come together.",
       finalAsk:
         "Your donation can go to NANOS to help get the registry moving, to the campaign that makes the run happen, or both.",
       /** Above the Raisely form. */
@@ -96,7 +96,7 @@ export const BBR_PARTNERS: Record<
     hrefLabel: "nanos.co.nz",
     about: [
       "NANOS is a national society that brings together brain tumour clinicians, researchers, patients and patient support groups. It was launched in 2023 to improve brain tumour care and research in Aotearoa.",
-      "NANOS is working to develop a National Brain Tumour Registry: consistent, connected information about people diagnosed with brain tumours in New Zealand.",
+      "NANOS is already developing a National Brain Tumour Registry: consistent, connected information about people diagnosed with brain tumours in New Zealand.",
     ],
     role: SPLIT
       ? "Receives every dollar given to NANOS through Sam's run, for the National Brain Tumour Registry."
@@ -168,17 +168,26 @@ export const BBR_DONATION_ROUTES: { id: string; label: string; steps: FlowStep[]
 ───────────────────────────────────────── */
 
 export const BBR_WHY_SAM_RUNS = {
-  heading: "He started running for himself. Now he's running for all of us.",
+  heading: "A personal reason. A shared purpose.",
   paragraphs: [
     "After facing his own mental health struggles, Sam realised life was too short to stand still. He chose to push himself beyond his limits, challenging both his mind and body.",
-    "Then his cousin Georgie, in the UK, was diagnosed with brain cancer. Treatment for brain cancer has barely changed in decades, and better outcomes depend on better research. The family asked what they could do to help people affected by brain cancer here in New Zealand.",
-    "So Sam chose to run, and to dedicate that journey to making a difference for others.",
+    "Sam’s cousin Georgie’s brain cancer diagnosis brought the cause close to home. Now he’s turning a personal challenge into an invitation: come together, listen to the people affected, and help support the research we need.",
+    "He’s taking on the kilometres. All of us can play a part.",
   ],
 } as const;
 
-/** Intro to the registry panel on the donate page. */
+/** NANOS introduction on the donate page. */
+export const BBR_NANOS_INTRO = {
+  heading: "Behind every diagnosis is a person, a whānau and an experience that matters.",
+  paragraphs: [
+    "NANOS is already developing a national brain tumour registry: a dedicated resource to help researchers and clinicians better understand brain tumours in New Zealand.",
+    "Donations to NANOS through this campaign support that work, helping build a stronger foundation for future research.",
+  ],
+} as const;
+
+/** Intro to the registry panel on the donate page. NANOS is already introduced above it (BBR_NANOS_INTRO). */
 export const BBR_REGISTRY_INTRO =
-  "NANOS, the New Zealand Aotearoa Neuro-Oncology Society, is working to develop a national brain tumour registry. Currently, New Zealand lacks the basic data to understand brain tumour patients' conditions, treatment and experience. Building a dedicated database to understand New Zealanders diagnosed with brain tumours will unlock enormous potential.";
+  "Currently, New Zealand lacks the basic data to understand brain tumour patients' conditions, treatment and experience. Building a dedicated database to understand New Zealanders diagnosed with brain tumours will unlock enormous potential.";
 
 /** Sam's full story, in his own words (StoryModal). */
 export const BBR_STORY = {

@@ -59,7 +59,6 @@
   margin: 0;
   font-family: var(--bbr-font-display);
   font-weight: 800;
-  /* Two lines ("Back Sam. / Back the Run."): the min keeps the longer line on one row at 360px. */
   font-size: clamp(3.3rem, 10vw, 7.2rem);
   line-height: 0.88;
   text-transform: uppercase;
@@ -79,6 +78,13 @@
   font-size: 1.12rem;
   line-height: 1.55;
   color: #ece5de;
+}
+
+.bbr-donate-hero-partner {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 /* Phones: tighter, so the donate button in the card is on the first screen. */
