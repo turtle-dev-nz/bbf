@@ -47,6 +47,12 @@ export const SPLIT_DONATIONS_ON: boolean = (env.VITE_SPLIT_DONATIONS ?? "true") 
 /** Turn on once crew photos and bios are collected: shows The Crew on The Run page and in the footer. */
 export const SHOW_CREW: boolean = env.VITE_SHOW_CREW === "true";
 
+/**
+ * Internal live dashboard (/live-dashboard). On in local dev; elsewhere only when
+ * VITE_SHOW_LIVE_DASHBOARD=true at build time (the staging deploy sets it). Off = "page not found".
+ */
+export const SHOW_LIVE_DASHBOARD: boolean = import.meta.env.DEV || import.meta.env.VITE_SHOW_LIVE_DASHBOARD === "true";
+
 export const CONTACT_EMAIL = "hello@bigbrainfoundation.org";
 
 export const PEOPLE_WITH_IDEAS_URL = "https://peoplewithideas.co.nz";

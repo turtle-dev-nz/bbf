@@ -1,0 +1,36 @@
+# Checks the saved cPanel FTP secrets without deploying anything.
+# Actions → Test cPanel FTP → Run workflow. See scripts/test-ftp.sh for what it checks.
+
+name: Test cPanel FTP
+
+on:
+  workflow_dispatch:
+    inputs:
+      write_test:
+        description: "Also upload two tiny test files, open them on the live site, then delete them"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# Same group as the deploy, so the two never run at once.
+concurrency:
+  group: deploy-cpanel
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    environment: bbf-production
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Test FTP
+        run: bash scripts/test-ftp.sh ${{ inputs.write_test && '--write' || '' }}
+        env:
+          CPANEL_FTP_SERVER: ${{ secrets.CPANEL_FTP_SERVER }}
+          CPANEL_FTP_USERNAME: ${{ secrets.CPANEL_FTP_USERNAME }}
+          CPANEL_FTP_PASSWORD: ${{ secrets.CPANEL_FTP_PASSWORD }}

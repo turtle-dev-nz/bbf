@@ -26,3 +26,6 @@ dist-ssr
 src/components/ui/nz-map-interactive
 # Local env (values are public, but keep machine-specific settings out of git)
 .env
+# Pasted Apps Script code and donation logs: contain the webhook secret and donor details
+scripts/temp.js
+scripts/*.txt

@@ -21,7 +21,7 @@ import {
   TERRAIN_SOURCE,
 } from "./mapStyle";
 import { attachOrbitControls } from "./orbitControls";
-import { BOUNDS, STAGES, linesUpTo, pointAtKm, stageByDay, type LngLat, type TrackStage } from "./routeGeometry";
+import { BOUNDS, STAGES, linesUpTo, pointAtKm, stageByDay, stageLines, type LngLat, type TrackStage } from "./routeGeometry";
 import type { MapView, MarkerMode } from "./mapTypes";
 
 setWorkerUrl(workerUrl);
@@ -126,7 +126,7 @@ function stageBounds(stage: TrackStage): [LngLat, LngLat] {
 
 function focusData(day: number | null) {
   const stage = day == null ? undefined : stageByDay(day);
-  return { type: "FeatureCollection" as const, features: stage ? [lineFeature(stage.coords)] : [] };
+  return { type: "FeatureCollection" as const, features: stage ? stageLines(stage).map(lineFeature) : [] };
 }
 
 const lineFeature = (coordinates: LngLat[]) => ({
@@ -136,17 +136,14 @@ const lineFeature = (coordinates: LngLat[]) => ({
 });
 
 function plannedData() {
-  return { type: "FeatureCollection" as const, features: STAGES.map((s) => lineFeature(s.coords)) };
+  return { type: "FeatureCollection" as const, features: STAGES.flatMap((s) => stageLines(s).map(lineFeature)) };
 }
 
-/** Straight links where one stage doesn't start where the last ended (the Devonport to Auckland ferry). */
+/** Crossings that aren't run: the ferry from Devonport to Auckland, part-way through day 9. */
 function gapData() {
-  const features = [];
-  for (let i = 1; i < STAGES.length; i++) {
-    const a = STAGES[i - 1].coords[STAGES[i - 1].coords.length - 1];
-    const b = STAGES[i].coords[0];
-    if (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) > 0.002) features.push(lineFeature([a, b]));
-  }
+  const features = STAGES.flatMap(({ coords, gap }) =>
+    gap ? [lineFeature([coords[gap.at - 1], ...gap.via, coords[gap.at]])] : [],
+  );
   return { type: "FeatureCollection" as const, features };
 }
 

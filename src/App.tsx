@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ROUTES } from "./app/routes";
 import { HomePage } from "./pages/HomePage";
+import { SHOW_LIVE_DASHBOARD } from "./events/sams-big-brain-run/config";
 import { DonatePage } from "./events/sams-big-brain-run/pages/DonatePage";
 import { TheRunPage } from "./events/sams-big-brain-run/pages/TheRunPage";
 import { FollowPage } from "./events/sams-big-brain-run/pages/FollowPage";
@@ -38,7 +39,7 @@ function App() {
           <Route path={ROUTES.registry} element={<RegistryPage />} />
           <Route path={ROUTES.faq} element={<FaqPage />} />
           <Route path={ROUTES.georgiesStory} element={<GeorgiesStoryPage />} />
-          <Route path={ROUTES.liveDashboard} element={<LiveDashboardPage />} />
+          {SHOW_LIVE_DASHBOARD && <Route path={ROUTES.liveDashboard} element={<LiveDashboardPage />} />}
           <Route path={`${ROUTES.samsBigBrainRun}/*`} element={<CampaignNotFoundPage />} />
           <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
         </Routes>

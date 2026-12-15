@@ -15,7 +15,9 @@ export type TrackStage = {
   /** length of this stage's line, km */
   km: number;
   coords: LngLat[];
-  /** km from the stage start to each coordinate */
+  /** a ferry part-way through the day: coords[at - 1] to coords[at] is not run; `via` shapes the crossing */
+  gap?: { at: number; via: LngLat[] };
+  /** km run from the stage start to each coordinate (a ferry adds none) */
   cum: number[];
   /** heights in metres, evenly spaced from the stage start to its end */
   ele: number[];
@@ -34,9 +36,12 @@ function haversineKm(a: LngLat, b: LngLat): number {
 
 export const STAGES: TrackStage[] = rawTrack.stages.map((s) => {
   const coords = s.coords as LngLat[];
+  const gap = "gap" in s ? (s.gap as TrackStage["gap"]) : undefined;
   const cum = [0];
-  for (let i = 1; i < coords.length; i++) cum.push(cum[i - 1] + haversineKm(coords[i - 1], coords[i]));
-  return { day: s.day, startKm: s.startKm, km: s.km, coords, cum, ele: s.ele };
+  for (let i = 1; i < coords.length; i++) {
+    cum.push(cum[i - 1] + (i === gap?.at ? 0 : haversineKm(coords[i - 1], coords[i])));
+  }
+  return { day: s.day, startKm: s.startKm, km: s.km, coords, gap, cum, ele: s.ele };
 });
 
 export const TOTAL_KM: number = rawTrack.totalKm;
@@ -65,7 +70,7 @@ const clampKm = (km: number) => Math.min(TOTAL_KM, Math.max(0, km));
 
 /**
  * The stage a distance falls in. Exactly on a boundary means the earlier stage, so a finished
- * day sits at its own town (Devonport, say) and not at the start of the next one (Auckland).
+ * day stays with its own stage and not the start of the next one.
  */
 export function stageAtKm(km: number): TrackStage {
   const k = clampKm(km);
@@ -104,20 +109,29 @@ export function pointAtKm(km: number): LngLat {
   return pointInStage(stage, clampKm(km) - stage.startKm);
 }
 
-/** The route from the start up to `km`, one line per stage (the ferry gap stays a gap). */
+/** The stage's first `count` coordinates (all by default) as lines: one, or two either side of a ferry. */
+export function stageLines(stage: TrackStage, count = stage.coords.length): LngLat[][] {
+  const at = stage.gap?.at;
+  if (at === undefined || count <= at) return [stage.coords.slice(0, count)];
+  return [stage.coords.slice(0, at), stage.coords.slice(at, count)];
+}
+
+/** The route from the start up to `km`, at least one line per stage (the ferry gap stays a gap). */
 export function linesUpTo(km: number): LngLat[][] {
   const k = clampKm(km);
   const out: LngLat[][] = [];
   if (k <= 0) return out;
   for (const stage of STAGES) {
     if (k >= stage.startKm + stage.km - 1e-6) {
-      out.push(stage.coords);
+      out.push(...stageLines(stage));
       continue;
     }
     const local = k - stage.startKm;
     if (local > 0) {
       const i = segmentIndex(stage, local);
-      out.push([...stage.coords.slice(0, i + 1), pointInStage(stage, local)]);
+      const lines = stageLines(stage, i + 1);
+      lines[lines.length - 1].push(pointInStage(stage, local));
+      out.push(...lines);
     }
     break;
   }

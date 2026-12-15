@@ -8,15 +8,13 @@ const SUPPORTERS_SHEET_NAME = "Supporters";
 const SECRET_PROPERTY = "WEBHOOK_SECRET";
 const TOTAL_PROPERTY = "TOTAL_CENTS";
 
-// NOTE: if PROCESSED_EVENT_TYPES is already declared in another file of the Apps Script project,
-// delete one of the two declarations (a duplicate const is a syntax error).
 const PROCESSED_EVENT_TYPES = ["donation.succeeded", "donation.refunded", "donation.deleted"];
 
 // Public supporter feed
 const FEED_CACHE_KEY = "SUPPORTER_FEED_V1";
 const FEED_CACHE_SECONDS = 300; // manual moderation edits show up within 5 minutes
 const FEED_RECENT_LIMIT = 12;
-const MESSAGE_MAX_LENGTH = 280;
+const MESSAGE_MAX_LENGTH = 500;
 
 /**
  * GET
@@ -139,6 +137,8 @@ function doPost(e) {
         donation.mode +
         " amount=" +
         donation.amount +
+        " campaignDisplayTotal=" +
+        donation.campaignDisplayTotal +
         " donationUuid=" +
         donationUuid,
     );
@@ -174,10 +174,11 @@ function doPost(e) {
     // 6. Validate amounts
     // ------------------------------------------------
 
-    const amountCents = Number(donation.amount);
+    // campaignDisplayTotal, not amount: this is the field the live total has been built from.
+    const amountCents = Number(donation.campaignDisplayTotal);
 
     if (!Number.isInteger(amountCents) || amountCents < 0) {
-      logCollector.error("doPost: invalid amount: " + donation.amount);
+      logCollector.error("doPost: invalid campaignDisplayTotal: " + donation.campaignDisplayTotal);
       return jsonResponse({
         success: false,
         error: "Invalid donation amount",
@@ -561,6 +562,11 @@ function cleanMessage(raw) {
   return text.length > MESSAGE_MAX_LENGTH ? text.slice(0, MESSAGE_MAX_LENGTH - 1).trim() + "\u2026" : text;
 }
 
+/** Stops Sheets running donor-written text as a formula (e.g. a message starting with "="). */
+function asPlainText(text) {
+  return /^[=+\-@']/.test(text) ? "'" + text : text;
+}
+
 function findSupporterRow(sheet, donationUuid) {
   const lastRow = sheet.getLastRow();
   if (lastRow < 2) return -1;
@@ -580,8 +586,8 @@ function updateSupporters(eventType, donation, deltaCents, donationSheet, logger
   if (eventType === "donation.succeeded" && deltaCents > 0 && row === -1) {
     sheet.appendRow([
       donation.uuid,
-      displayNameFor(donation),
-      cleanMessage(donation.message),
+      asPlainText(displayNameFor(donation)),
+      asPlainText(cleanMessage(donation.message)),
       donation.createdAt || new Date().toISOString(),
       false,
       false,
@@ -615,7 +621,13 @@ function buildSupporterFeed() {
   const lastRow = sheet.getLastRow();
   if (lastRow < 2) return { supporterCount: 0, recent: [] };
 
-  const rows = sheet.getRange(2, 1, lastRow - 1, 6).getValues();
+  // Oldest first, whatever order the rows were added in (a backfill can add older ones last).
+  const rows = sheet
+    .getRange(2, 1, lastRow - 1, 6)
+    .getValues()
+    .sort(function (a, b) {
+      return toTime(a[3]) - toTime(b[3]);
+    });
   let supporterCount = 0;
   const recent = [];
 
@@ -633,6 +645,10 @@ function buildSupporterFeed() {
   }
 
   return { supporterCount: supporterCount, recent: recent };
+}
+
+function toTime(value) {
+  return new Date(value).getTime() || 0;
 }
 
 /** Run once from the editor after changing moderation flags, if you don't want to wait 5 minutes. */

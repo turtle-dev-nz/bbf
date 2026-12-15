@@ -22,10 +22,9 @@ export const BBR_FACTS = {
   days: 25,
   ultras: 25,
   /**
-   * Headline distance, as confirmed by the organisers (Nov 2026). The draft stage list in
-   * route.ts currently adds up to less than this; update it when the final route is confirmed.
+   * Headline distance: the final route's 1,158.9 km of running (V3 mapbook, Dec 2026), rounded.
    */
-  distanceKm: 1250,
+  distanceKm: 1160,
   start: "Cape Reinga",
   finish: "Wellington",
   when: "January 2027",
@@ -188,7 +187,7 @@ export const BBR_STORY = {
     "I'm Sam Saunt-Lord, 20 years old from Wellington. In January 2027, I will run 25 consecutive ultra-marathons down New Zealand's North Island to raise awareness and support for brain cancer research.",
     "I'm inspired by my cousin Georgie, who lives in the UK and was diagnosed with glioblastoma, the most aggressive form of brain cancer. I'm running to support NANOS's work to develop a national brain tumour registry here in Aotearoa.",
     "Along the way, I'll be sharing kōrero with patients, whānau, caregivers, clinicians and researchers whose lives have been touched by this disease.",
-    "A documentary is being made and filming has started. It will follow the physical challenge of running around 1,250 kilometres in 25 days, and the human stories of resilience, determination, hope and courage in the brain cancer community of Aotearoa.",
+    "A documentary is being made and filming has started. It will follow the physical challenge of running around 1,160 kilometres in 25 days, and the human stories of resilience, determination, hope and courage in the brain cancer community of Aotearoa.",
     "This run will push me to the edge of my physical and emotional limits: fatigue, injury, weather and the relentless demands of consecutive ultra-marathons.",
     "But this is about far more than running. It is a story about Kiwis coming together, about bravery in the face of adversity, and about finding hope when the odds seem overwhelming.",
   ],

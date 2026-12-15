@@ -68,6 +68,8 @@ jobs:
 
       - name: Build (staging, noindex)
         run: npm run build:staging
+        env:
+          VITE_SHOW_LIVE_DASHBOARD: "true"
 
       - name: Sanity-check build
         run: |
