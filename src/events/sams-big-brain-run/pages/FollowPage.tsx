@@ -90,7 +90,7 @@ function FollowContent() {
         ? `Day ${summary.dayNumber} of ${BBR_FACTS.days} done`
         : summary.state === "after"
           ? "Run complete"
-          : `Day — of ${BBR_FACTS.days}`;
+          : `Day - of ${BBR_FACTS.days}`;
   const nextTown = started && summary.state !== "after" ? summary.nextTown : undefined;
 
   return (
@@ -113,13 +113,13 @@ function FollowContent() {
               <div className="bbr-card bbr-card--dark">
                 <span className="bbr-follow-stat-label">Distance so far</span>
                 <span className="bbr-follow-stat-value">
-                  {started ? Math.round(summary.kmDone).toLocaleString("en-NZ") : "—"} / {totalKm} km
+                  {started ? Math.round(summary.kmDone).toLocaleString("en-NZ") : "-"} / {totalKm} km
                 </span>
               </div>
               <div className="bbr-card bbr-card--dark">
                 <span className="bbr-follow-stat-label">Next town</span>
                 <span className="bbr-follow-stat-value">
-                  {nextTown ? nextTown.name : summary?.state === "after" ? "Finished" : "—"}
+                  {nextTown ? nextTown.name : summary?.state === "after" ? "Finished" : "-"}
                 </span>
                 {nextTown && (
                   <span className="bbr-follow-stat-note">About {Math.round(nextTown.kmToGo)} km to go</span>
