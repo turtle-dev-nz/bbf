@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ROUTES } from "./app/routes";
 import { HomePage } from "./pages/HomePage";
@@ -14,6 +15,11 @@ import { NZMapUnderlay } from "./components/ui/NZMapUnderlay";
 import { PageMetadata } from "./components/seo/PageMetadata";
 import { Analytics } from "./analytics/Analytics";
 import { CookieBanner } from "./analytics/CookieBanner";
+
+// On demand: it carries the proposed route, which public pages never need.
+const RouteComparePage = lazy(() =>
+  import("./events/sams-big-brain-run/pages/RouteComparePage").then((m) => ({ default: m.RouteComparePage })),
+);
 
 function App() {
   const { pathname } = useLocation();
@@ -40,6 +46,16 @@ function App() {
           <Route path={ROUTES.faq} element={<FaqPage />} />
           <Route path={ROUTES.georgiesStory} element={<GeorgiesStoryPage />} />
           {SHOW_LIVE_DASHBOARD && <Route path={ROUTES.liveDashboard} element={<LiveDashboardPage />} />}
+          {SHOW_LIVE_DASHBOARD && (
+            <Route
+              path={ROUTES.routeCompare}
+              element={
+                <Suspense fallback={null}>
+                  <RouteComparePage />
+                </Suspense>
+              }
+            />
+          )}
           <Route path={`${ROUTES.samsBigBrainRun}/*`} element={<CampaignNotFoundPage />} />
           <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
         </Routes>

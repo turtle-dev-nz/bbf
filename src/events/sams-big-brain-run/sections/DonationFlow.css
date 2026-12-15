@@ -22,9 +22,9 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
-/* Single route: the three steps in a row. */
+/* Single route: the steps side by side. */
 .bbr-flow-steps--row {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .bbr-flow-step {
@@ -307,6 +307,9 @@
   }
   .bbr-flow-steps--column .bbr-flow-step:only-child .bbr-flow-text {
     max-width: 24rem;
+  }
+  .bbr-flow-steps--column .bbr-flow-step:only-child .bbr-flow-more {
+    align-self: center;
   }
 }
 

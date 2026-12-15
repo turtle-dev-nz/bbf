@@ -10,7 +10,7 @@ import "./RouteSection.css";
  *
  * As the list scrolls past the middle of the screen, a trail fills down the rail and the
  * current day is highlighted. The map (planned-route mode, no live data) draws the route
- * up to the end of `activeDay` and rings that day's town.
+ * up to the end of `activeDay` and rings the marker where that day starts.
  *
  * Beside the map (desktop) the whole list is always open, so scrolling past plays the full run.
  * Stacked (phones), RouteSection.css shows the first few days until "Show all" is pressed.

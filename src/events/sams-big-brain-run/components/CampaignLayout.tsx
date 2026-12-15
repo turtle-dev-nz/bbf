@@ -222,15 +222,15 @@ export function CampaignLayout({ children }: { children: ReactNode }) {
                 <Link to={ROUTES.theRun + "#documentary"}>The Wider Story</Link>
                 {SHOW_CREW && <Link to={ROUTES.theRun + "#crew"}>Crew</Link>}
                 <Link to={ROUTES.theRun + "#sponsors"}>Sponsors</Link>
+                <button type="button" className="bbr-link-button" onClick={() => modals.openPartner("bts")}>
+                  Our charity partner
+                </button>
               </div>
               <div>
                 <h2>Where donations go</h2>
                 <span>{BBR_MONEY_LINE}</span>
                 <button type="button" className="bbr-link-button" onClick={() => modals.openPartner("nanos")}>
                   NANOS: NZ Aotearoa Neuro-Oncology Society
-                </button>
-                <button type="button" className="bbr-link-button" onClick={() => modals.openPartner("bts")}>
-                  Funds managed by Brain Tumour Support NZ
                 </button>
                 {SPLIT_DONATIONS_ON && <span>The campaign: crew, documentary, fuel and the road</span>}
                 <Link to={ROUTES.faq}>FAQ</Link>

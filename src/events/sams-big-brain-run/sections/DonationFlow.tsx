@@ -11,7 +11,7 @@ interface DonationFlowProps {
 }
 
 /**
- * Who handles a donation. One route: Raisely → Brain Tumour Support NZ → NANOS, in a row.
+ * Who handles a donation. One route: Raisely → NANOS, side by side.
  * Two routes (SPLIT_DONATIONS_ON): Raisely on top, then an arrow that forks to "Give to NANOS" and
  * "Help fund the campaign" side by side. On phones the routes stack, and the arrow runs down the
  * left edge and turns into each one.

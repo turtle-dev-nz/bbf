@@ -137,6 +137,8 @@ function metadataForPath(pathname: string): Metadata {
       });
     case ROUTES.liveDashboard:
       return { ...page("Live dashboard", "Internal."), noindex: true };
+    case ROUTES.routeCompare:
+      return { ...page("Route comparison", "Internal."), noindex: true };
   }
 
   if (pathname.startsWith(`${ROUTES.samsBigBrainRun}/`)) {
