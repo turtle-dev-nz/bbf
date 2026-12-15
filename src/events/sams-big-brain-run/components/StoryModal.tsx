@@ -32,7 +32,7 @@ export function StoryModal({ isOpen, onClose, onDonate, onReadGeorgie }: StoryMo
 
       <div className="bbr-read-footer">
         <button className="bbr-btn bbr-btn--lg" type="button" onClick={onDonate}>
-          Back Sam — donate
+          No Brainer - Donate
         </button>
       </div>
     </ReadingModal>

@@ -167,7 +167,7 @@ function DonateContent() {
       {/* TAGLINE BAND + FINAL ASK */}
       <section className="bbr-tagline-band" aria-labelledby="bbr-final-title" data-hides-donate-bar>
         <div className="bbr-wrap bbr-stack bbr-center">
-          <NoBrainer size="xl" as="h2" reveal />
+          <NoBrainer size="lg" as="h2" reveal />
           <p id="bbr-final-title">
             Sam's running about {km} km. All you have to do is back him. {BBR_MONEY.finalAsk}
           </p>
@@ -177,7 +177,7 @@ function DonateContent() {
               type="button"
               onClick={() => openDonate("final_cta")}
             >
-              Back Sam — donate
+              No Brainer - Donate
             </button>
           </div>
           <div className="bbr-final-share">

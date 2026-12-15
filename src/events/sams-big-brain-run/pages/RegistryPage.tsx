@@ -116,7 +116,7 @@ function RegistryContent() {
           <h2 className="bbr-h2">Something lasting, built here.</h2>
           <p className="bbr-lead bbr-muted">Sam's run lasts 25 days. What it helps start will last much longer.</p>
           <button className="bbr-btn bbr-btn--lg" type="button" onClick={openDonate}>
-            Back Sam — donate
+            No Brainer - Donate
           </button>
           <NoBrainer size="lg" />
         </div>

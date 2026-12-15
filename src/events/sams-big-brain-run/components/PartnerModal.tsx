@@ -40,7 +40,7 @@ export function PartnerModal({ partner, onClose, onDonate }: PartnerModalProps) 
                 onDonate();
               }}
             >
-              Back Sam — donate
+              No Brainer - Donate
             </button>
             <a className="bbr-partner-link" href={p.href} target="_blank" rel="noopener noreferrer">
               Visit {p.hrefLabel} <FiArrowUpRight aria-hidden="true" />

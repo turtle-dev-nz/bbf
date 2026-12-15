@@ -14,7 +14,6 @@ import { GeorgieModal } from "./GeorgieModal";
 import { PartnerModal } from "./PartnerModal";
 import { MobileDonateBar } from "./MobileDonateBar";
 import { ThanksToast } from "./ThanksToast";
-import { NoBrainer } from "./NoBrainer";
 import { BBR_MONEY_LINE, BBR_SITE_OWNER, BBR_SOCIAL, type PartnerId } from "../data/content";
 import { LIVE_TRACKING_ON, RAISELY_EMBED_URL, SHOW_CREW, SPLIT_DONATIONS_ON } from "../config";
 import badge from "../../../assets/campaigns/bigBrainRun/sams-bigbrainrun27-badge-ochre.webp";
@@ -194,14 +193,14 @@ export function CampaignLayout({ children }: { children: ReactNode }) {
 
           <footer className="bbr-site-footer" data-hides-donate-bar>
             <div className="bbr-site-footer-top">
-              <NoBrainer size="md" tone="light" />
+              {/* <NoBrainer size="md" tone="light" /> */}
               {/* Mobile only: on desktop the header's "Back Sam" is always in view, so this would be one too many. */}
               <button
                 className="bbr-btn bbr-site-footer-donate"
                 type="button"
                 onClick={() => modals.openDonate("footer")}
               >
-                Back Sam — donate
+                No Brainer - Donate
               </button>
             </div>
 
