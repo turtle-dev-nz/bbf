@@ -1,0 +1,52 @@
+# Adds the "don't cache pages" header to the live site's .htaccess. See scripts/update-htaccess.sh.
+# Actions → Update .htaccess → Run workflow. Leave "apply" unticked to only check.
+
+name: Update .htaccess
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Make the change (unticked: check only). Backs up first, and puts the old file back if the site breaks"
+        type: boolean
+        default: false
+      inspect_pubkey:
+        description: "Optional: base64 RSA public key. Saves .htaccess and the folder listing, encrypted to it, as an artifact"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+# Same group as the deploy, so the two never run at once.
+concurrency:
+  group: deploy-cpanel
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment: bbf-production
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Update .htaccess
+        run: bash scripts/update-htaccess.sh ${{ inputs.apply && '--apply' || (inputs.inspect_pubkey != '' && '--inspect' || '') }}
+        env:
+          CPANEL_FTP_SERVER: ${{ secrets.CPANEL_FTP_SERVER }}
+          CPANEL_FTP_USERNAME: ${{ secrets.CPANEL_FTP_USERNAME }}
+          CPANEL_FTP_PASSWORD: ${{ secrets.CPANEL_FTP_PASSWORD }}
+          INSPECT_PUBKEY: ${{ inputs.inspect_pubkey }}
+
+      - name: Keep the encrypted look
+        if: always() && inputs.inspect_pubkey != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: htaccess-inspect
+          path: |
+            inspect.enc
+            inspect.key.enc
+          if-no-files-found: ignore
+          retention-days: 1
