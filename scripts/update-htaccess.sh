@@ -112,13 +112,12 @@ fi
 echo "Site now:"
 site_ok || fail "The site isn't answering normally even before any change. Stopping"
 
-# Keep the file's own line endings.
-if grep -q $'\r' "$TMP/orig"; then NL=$'\r\n'; else NL=$'\n'; fi
+# Plain line endings, like the cPanel-generated block at the end of the live file.
 {
   cat "$TMP/orig"
-  [ -n "$(tail -c1 "$TMP/orig")" ] && printf '%s' "$NL"
-  printf '%s' "$NL"
-  printf '%s\n' "$BLOCK" | sed "s/\$/${NL%$'\n'}/"
+  [ -n "$(tail -c1 "$TMP/orig")" ] && echo
+  echo
+  printf '%s\n' "$BLOCK"
 } > "$TMP/new"
 
 echo "Would add:"
