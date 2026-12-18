@@ -4,9 +4,13 @@
  *
  *   node scripts/build-route.mjs
  *
- * Input: scripts/route-v3.geojson, the final route from the organisers' "V3 SBBR 2027 complete
- * satellite mapbook" (15 Dec 2026). It joins the two tracks the mapbook is drawn from, split into
- * days at the mapbook's own day markers:
+ * Input: scripts/route-proposed.geojson, the route the site shows. NOT YET CONFIRMED by the organisers.
+ * It is their "V3 SBBR 2027 complete satellite mapbook" (15 Dec 2026) with eight day breaks moved and the
+ * 42 Traverse restored on day 17, so that every day is at least 42.2 km.
+ *
+ * scripts/route-v3.geojson is the V3 mapbook route unchanged. To go back to it: restore data/route.ts
+ * from git (commit 3616a3d) and run  node scripts/build-route.mjs --input scripts/route-v3.geojson
+ * V3 joins the two tracks the mapbook is drawn from, split into days at the mapbook's own day markers:
  *   On The Go Map 01a26e86-fd8d-74e9-9100-382bd4815073   everything except Auckland
  *   Mapometer 5672981 "Auckland Part 2"                  day 10, and reversed for the end of day 9
  * One LineString per day (`day`). A day broken by a ferry has several, in order, with the crossing
@@ -208,7 +212,7 @@ function readDays(file) {
 /* ── Build ── */
 
 async function build() {
-  const input = typeof args.input === "string" ? resolve(args.input) : resolve(ROOT, "scripts/route-v3.geojson");
+  const input = typeof args.input === "string" ? resolve(args.input) : resolve(ROOT, "scripts/route-proposed.geojson");
   console.log(`Using ${input}`);
   const days = readDays(input);
 

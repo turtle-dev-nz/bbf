@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-15T07:37:07.103Z",
-  "source": "route-v3.geojson",
-  "totalKm": 1152.493,
+  "generatedAt": "2026-12-18T20:52:50.023Z",
+  "source": "route-proposed.geojson",
+  "totalKm": 1180.992,
   "stages": [
     {
       "day": 1,
@@ -26,107 +26,107 @@
     {
       "day": 5,
       "startKm": 198.631,
-      "km": 30.37
+      "km": 43.22
     },
     {
       "day": 6,
-      "startKm": 229.001,
-      "km": 50.582
+      "startKm": 241.851,
+      "km": 44.064
     },
     {
       "day": 7,
-      "startKm": 279.583,
-      "km": 54.855
+      "startKm": 285.915,
+      "km": 48.519
     },
     {
       "day": 8,
-      "startKm": 334.438,
+      "startKm": 334.434,
       "km": 52.351
     },
     {
       "day": 9,
-      "startKm": 386.789,
+      "startKm": 386.784,
       "km": 53.425
     },
     {
       "day": 10,
-      "startKm": 440.214,
+      "startKm": 440.21,
       "km": 56.15
     },
     {
       "day": 11,
-      "startKm": 496.364,
+      "startKm": 496.359,
       "km": 48.695
     },
     {
       "day": 12,
-      "startKm": 545.059,
+      "startKm": 545.055,
       "km": 52.015
     },
     {
       "day": 13,
-      "startKm": 597.074,
+      "startKm": 597.069,
       "km": 56.319
     },
     {
       "day": 14,
-      "startKm": 653.393,
+      "startKm": 653.388,
       "km": 47.178
     },
     {
       "day": 15,
-      "startKm": 700.572,
-      "km": 36.593
+      "startKm": 700.567,
+      "km": 42.861
     },
     {
       "day": 16,
-      "startKm": 737.164,
-      "km": 49.325
+      "startKm": 743.428,
+      "km": 43.059
     },
     {
       "day": 17,
-      "startKm": 786.489,
-      "km": 20.972
+      "startKm": 786.487,
+      "km": 45.692
     },
     {
       "day": 18,
-      "startKm": 807.461,
-      "km": 40.209
+      "startKm": 832.178,
+      "km": 43.952
     },
     {
       "day": 19,
-      "startKm": 847.67,
-      "km": 51.747
+      "startKm": 876.13,
+      "km": 43.889
     },
     {
       "day": 20,
-      "startKm": 899.417,
-      "km": 34.881
+      "startKm": 920.02,
+      "km": 42.738
     },
     {
       "day": 21,
-      "startKm": 934.298,
-      "km": 50.269
+      "startKm": 962.758,
+      "km": 44.695
     },
     {
       "day": 22,
-      "startKm": 984.567,
-      "km": 37.334
+      "startKm": 1007.454,
+      "km": 42.911
     },
     {
       "day": 23,
-      "startKm": 1021.901,
-      "km": 51.402
+      "startKm": 1050.364,
+      "km": 45.706
     },
     {
       "day": 24,
-      "startKm": 1073.303,
-      "km": 38.442
+      "startKm": 1096.07,
+      "km": 43.16
     },
     {
       "day": 25,
-      "startKm": 1111.745,
-      "km": 40.748
+      "startKm": 1139.23,
+      "km": 41.763
     }
   ]
 }

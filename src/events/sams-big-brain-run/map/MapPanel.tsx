@@ -46,7 +46,7 @@ function headline(planned: boolean, s: LiveSummary | null): [string, string] {
   if (!s) return ["The planned route", "Live progress isn't available right now."];
   switch (s.state) {
     case "before":
-      return [`Starts ${BBR_FACTS.startDate}`, `Planned route: ${BBR_FACTS.start} to ${BBR_FACTS.finish}`];
+      return [`Starts ${BBR_FACTS.startDate}`, `${ROUTE_STATUS}: ${BBR_FACTS.start} to ${BBR_FACTS.finish}`];
     case "live":
       return [
         `Day ${s.dayNumber} of ${BBR_FACTS.days}`,

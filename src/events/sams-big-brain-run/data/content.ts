@@ -23,7 +23,7 @@ export const BBR_FACTS = {
   days: 25,
   ultras: 25,
   /**
-   * Headline distance: the final route's 1,158.9 km of running (V3 mapbook, Dec 2026), rounded.
+   * Headline distance. V3 mapbook route (Dec 2026): 1,158.9 km. Proposed route shown on the site: 1,188 km.
    */
   distanceKm: 1151,
   start: "Cape Reinga",
