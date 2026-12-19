@@ -3,9 +3,8 @@ import { Map as MapLibreMap, NavigationControl, Popup, setWorkerUrl, type GeoJSO
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import proposal from "../data/routeProposal.json";
-import { ROUTE } from "../data/route";
 import { loadMapStyle, MAP_COLOURS as C } from "./mapStyle";
-import { BOUNDS, STAGES, stageLines, type LngLat } from "./routeGeometry";
+import { BOUNDS, type LngLat } from "./routeGeometry";
 
 setWorkerUrl(workerUrl);
 
@@ -13,6 +12,8 @@ export type CompareView = "both" | "current" | "proposed";
 
 type Props = { view: CompareView; day: number | null };
 
+/** The V3 mapbook route, kept here so the comparison doesn't change with the route the public site shows. */
+const CURRENT = proposal.current.map((s) => ({ ...s, lines: s.lines as LngLat[][] }));
 const PROPOSED = proposal.stages.map((s) => ({ ...s, lines: s.lines as LngLat[][] }));
 
 const lines = (list: LngLat[][]) => ({
@@ -32,7 +33,7 @@ function stops() {
     geometry: { type: "Point" as const, coordinates },
   });
   const features = PROPOSED.flatMap((p, i) => {
-    const current = point(STAGES[i].coords[0], p.startMoved ? "current" : "same", p.day, ROUTE[i].from);
+    const current = point(CURRENT[i].lines[0][0], p.startMoved ? "current" : "same", p.day, CURRENT[i].from);
     return p.startMoved ? [current, point(p.lines[0][0], "proposed", p.day, p.from)] : [current];
   });
   return { type: "FeatureCollection" as const, features };
@@ -114,7 +115,7 @@ export default function RouteCompareMap({ view, day }: Props) {
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready) return;
-    const current = day == null ? [] : stageLines(STAGES[day - 1]);
+    const current = day == null ? [] : CURRENT[day - 1].lines;
     const proposed = day == null ? [] : PROPOSED[day - 1].lines;
     (map.getSource("cmp-day") as GeoJSONSource).setData(lines(view === "current" ? current : proposed));
     const points = [...current, ...proposed].flat();
@@ -139,7 +140,7 @@ function addLayers(map: MapLibreMap) {
   const line = (id: string, src: string, paint: object) =>
     map.addLayer({ id, type: "line", source: src, layout: { "line-join": "round", "line-cap": "round" }, paint } as never);
 
-  source("cmp-current", lines(STAGES.flatMap((s) => stageLines(s))));
+  source("cmp-current", lines(CURRENT.flatMap((s) => s.lines)));
   source("cmp-proposed", lines(PROPOSED.flatMap((s) => s.lines)));
   source("cmp-only-proposed", lines(proposal.onlyProposed as LngLat[][]));
   source("cmp-day", lines([]));
