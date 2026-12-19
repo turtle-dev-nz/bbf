@@ -1,5 +1,6 @@
 import { useCampaignModals } from "../context/campaignModals";
 import { DOCUMENTARY_VIDEO_URL } from "../config";
+import { PeopleWithIdeasCredit } from "../components/PeopleWithIdeasCredit";
 import "./DocumentarySection.css";
 
 export function DocumentarySection() {
@@ -31,6 +32,7 @@ export function DocumentarySection() {
               Through filmed conversations and stories from the road, we want more New Zealanders to understand what
               living with brain cancer means, and why supporting research matters.
             </p>
+            <PeopleWithIdeasCredit label="Filmed by" tone="dark" className="bbr-doc-credit" />
             <div className="bbr-doc-ask">
               <h3>Help take this further.</h3>
               <p className="bbr-body">Every contribution is a way to get involved.</p>

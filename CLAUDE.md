@@ -4,9 +4,10 @@
 
 At the start of the next session, briefly ask about the open items below. Remove each one once it's settled.
 
-1. **Brain Tumour Support NZ on the Raisely card** (Dec 2026). The donation flow shows Raisely "In partnership with
-   Brain Tumour Support NZ". Owen is happy with it for now. Ask whether the wording is staying: BTS don't handle
-   donations (the FAQ says so), and "Our charity partner" was the clearer alternative.
+1. **Brain Tumour Support NZ in the donation flow** (Dec 2026). The flow shows Raisely "In partnership with
+   Brain Tumour Support NZ", then NANOS. BTS (per Sarah at BTS, 20 Dec 2026) hold the donations in a separate SBBR
+   account until the end of the run, then transfer them to NANOS, and issue the receipts. Ask whether BTS should be
+   its own step between Raisely and NANOS instead of a note on the Raisely card.
    Where: `BBR_FLOW_START` in `src/events/sams-big-brain-run/data/content.ts`, and `Step` in `sections/DonationFlow.tsx`.
 
 2. **Is the proposed route confirmed?** (Dec 2026). The site now shows the proposed route (every day at least 42.2 km,
@@ -22,5 +23,3 @@ At the start of the next session, briefly ask about the open items below. Remove
 
 3. **Headline distance.** `distanceKm` is 1151, but the proposed route the site shows adds up to about 1,188 km (V3 was
    about 1,159 km). Ask whether 1151 is deliberate.
-
-4. **Tax-deductible FAQ.** Commented out in `content.ts` until NANOS confirm the answer.

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Modal } from "./Modal";
-import { BBR_MONEY } from "../data/content";
+import { BBR_MONEY, BBR_TAX_NOTE } from "../data/content";
 import { RAISELY_EMBED_URL } from "../config";
 import "./DonationModal.css";
 
@@ -31,7 +31,7 @@ export function DonationModal({ isOpen, onClose }: DonationModalProps) {
       flush
     >
       <p className="bbr-donate-note">
-        {BBR_MONEY.formNote} · Secure payment by Raisely
+        {BBR_MONEY.formNote} · {BBR_TAX_NOTE} · Secure payment by Raisely
       </p>
       <div className="bbr-donate-frame-wrap">
         {!loaded && (
