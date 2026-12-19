@@ -10,6 +10,7 @@ import southlandLogo from "../../../assets/campaigns/bigBrainRun/sponsors/southl
 import btsLogo from "../../../assets/campaigns/bigBrainRun/sponsors/brain-tumour-support-logo.png";
 import raiselyIcon from "../../../assets/campaigns/bigBrainRun/sponsors/raisely-icon.webp";
 import nanosLogo from "../../../assets/campaigns/bigBrainRun/sponsors/nanos-logo.webp";
+import pwiLogo from "../../../assets/campaigns/bigBrainRun/sponsors/people-with-ideas-logo.webp";
 import badgeLogo from "../../../assets/campaigns/bigBrainRun/sams-bigbrainrun27-badge-ochre.webp";
 import { SPLIT_DONATIONS_ON } from "../config";
 
@@ -55,13 +56,16 @@ export const BBR_MONEY = SPLIT
       metaSentence: "Give to NANOS, the campaign, or both.",
     }
   : {
-      line: "100% of donations go to NANOS",
-      heroSub: "Every dollar goes to NANOS for brain cancer research.",
+      line: "Donations go to NANOS",
+      heroSub: "Your donation goes to NANOS for brain cancer research.",
       finalAsk: "Every donation goes to NANOS to help get the registry moving.",
-      formNote: "100% of donations go straight to NANOS",
+      formNote: "Donations go to NANOS, less payment fees",
       raisedLabel: "raised for NANOS so far",
-      metaSentence: "100% of donations go to NANOS.",
+      metaSentence: "Donations go to NANOS.",
     };
+
+/** Under the donate form's money line. Raisely emails a receipt automatically (from Brain Tumour Support NZ). */
+export const BBR_TAX_NOTE = "Receipt emailed for your tax credit";
 
 /** Kept for existing imports: the short money line. */
 export const BBR_MONEY_LINE = BBR_MONEY.line;
@@ -80,7 +84,8 @@ export const BBR_SITE_OWNER = { name: "Big Brain Foundation Ltd", nzbn: "" } as 
 export type PartnerId = "bts" | "nanos";
 
 /**
- * NANOS, who receive the donations, and our charity partner, who don't handle any money. Shown in a pop-up rather than linking away,
+ * NANOS, who receive the donations at the end of the run, and our charity partner, who hold them until then in a
+ * separate account for Sam's run and issue the receipts. Shown in a pop-up rather than linking away,
  * so visitors stay on Sam's page; each pop-up links to the partner's own site.
  */
 export const BBR_PARTNERS: Record<
@@ -98,8 +103,8 @@ export const BBR_PARTNERS: Record<
       "NANOS is already developing a National Brain Tumour Registry: consistent, connected information about people diagnosed with brain tumours in New Zealand.",
     ],
     role: SPLIT
-      ? "Receives every dollar given to NANOS through Sam's run, for the National Brain Tumour Registry."
-      : "Receives every dollar donated through Sam's run, for the National Brain Tumour Registry.",
+      ? "Receives the money given to NANOS through Sam's run, less payment fees, for the National Brain Tumour Registry."
+      : "Receives the donations made through Sam's run, less payment fees, for the National Brain Tumour Registry.",
   },
   bts: {
     name: "Brain Tumour Support NZ",
@@ -111,8 +116,8 @@ export const BBR_PARTNERS: Record<
       "Brain Tumour Support NZ is a registered New Zealand charity that supports people with brain tumours and their whānau.",
     ],
     role: SPLIT
-      ? "Our registered charity partner. Donations to NANOS go straight to NANOS for the registry."
-      : "Our registered charity partner. Donations go straight to NANOS for the registry.",
+      ? "Our registered charity partner. Holds donations in a separate account for Sam's run, then transfers the money given to NANOS to NANOS at the end of the run."
+      : "Our registered charity partner. Holds donations in a separate account for Sam's run, then transfers them to NANOS at the end of the run.",
   },
 };
 
@@ -122,7 +127,7 @@ export type FlowStep = {
   role: string;
   partner?: PartnerId;
   logoSrc?: string;
-  /** Shown beside the step, in the same card: "In partnership with ...". They don't handle the money. */
+  /** Shown beside the step, in the same card: "In partnership with ...". */
   inPartnershipWith?: PartnerId;
 };
 
@@ -147,7 +152,7 @@ export const BBR_DONATION_ROUTES: { id: string; label: string; steps: FlowStep[]
       {
         id: "nanos",
         name: "The New Zealand Aotearoa Neuro-Oncology Society (NANOS)",
-        role: "Receives every dollar directly, for the National Brain Tumour Registry.",
+        role: "Receives the donations at the end of the run, less payment fees, for the National Brain Tumour Registry.",
         partner: "nanos",
       },
     ],
@@ -304,12 +309,15 @@ export const BBR_FAQS = [
           "That's up to you. On the donation form you can choose either of these, or split your donation between them:",
           "NANOS, the New Zealand Aotearoa Neuro-Oncology Society. This supports its work developing a national brain tumour registry.",
           "Sam's Big Brain Run campaign. This helps put brain cancer in front of the whole country, through 25 ultramarathons, a documentary and a nationwide push to get people talking. It funds the filming, publicity, travel and crew that make it possible.",
-          "Payments are processed securely by Raisely. Every dollar given to NANOS goes straight to NANOS.",
+          "Payments are processed securely by Raisely and Stripe, and held by Brain Tumour Support NZ, our charity partner, in a separate account for Sam's run. At the end of the run, the money given to NANOS is transferred to NANOS. Raisely and Stripe take a fee, about 10% of each donation.",
         ].join("\n\n"),
       }
     : {
         q: "Where does my donation go?",
-        a: "100% of donations made through this site go to NANOS, the New Zealand Aotearoa Neuro-Oncology Society, to support its work developing a national brain tumour registry. Payments are processed securely by Raisely and go straight to NANOS.",
+        a: [
+          "Donations made through this site go to NANOS, the New Zealand Aotearoa Neuro-Oncology Society, to support its work developing a national brain tumour registry.",
+          "Payments are processed securely by Raisely and Stripe, and held by Brain Tumour Support NZ, our charity partner, in a separate account for Sam's run. At the end of the run, the funds are transferred to NANOS. Raisely and Stripe take a fee, about 10% of each donation.",
+        ].join("\n\n"),
       },
   ...(SPLIT
     ? [
@@ -325,7 +333,7 @@ export const BBR_FAQS = [
   },
   {
     q: "Where does Brain Tumour Support NZ fit in?",
-    a: "Brain Tumour Support NZ is our charity partner: a New Zealand charity that supports people with brain tumours and their whānau. It doesn't handle donations made through this site.",
+    a: "Brain Tumour Support NZ is our charity partner: a registered New Zealand charity that supports people with brain tumours and their whānau. Donations made through this site go into a separate account it holds for Sam's run, and it transfers them to NANOS at the end of the run. It also issues the receipts for donations.",
   },
   {
     q: "Who are NANOS?",
@@ -343,8 +351,13 @@ export const BBR_FAQS = [
     q: "Will people's information be protected?",
     a: "Yes. The registry is being designed around privacy, informed consent and Māori data sovereignty. Anything shared publicly would be reports and summaries that protect people's identities, never individual records.",
   },
-  //TODO: UNCOMMENT AND GET ANSWER
-  // { q: "Is my donation tax-deductible?", a: "[Confirm with NANOS.]" },
+  {
+    q: "Is my donation tax-deductible?",
+    a: [
+      "Yes. Donations are received by Brain Tumour Support NZ, a registered charity, so you can use your receipt to claim a tax credit from Inland Revenue: a third of what you give, on donations of $5 or more.",
+      "Donate online and you'll be emailed a receipt automatically. If you donated another way, such as by eftpos, email hi@braintumoursupport.org.nz and they'll send you one.",
+    ].join("\n\n"),
+  },
   {
     q: "Can I run with Sam?",
     a: "Sam runs with his support crew only, so we're not able to have members of the public join him on the road. You can still cheer from the roadside as he comes through your town, or back him with a donation.",
@@ -370,6 +383,7 @@ export const BBR_SPONSORS = [
   { name: "Volkswagen", logoSrc: vwLogo, link: "https://volkswagen.co.nz" },
   { name: "NeverSecond", logoSrc: neversecondLogo, link: "https://www.never2.co.nz/" },
   { name: "Southland", logoSrc: southlandLogo, link: "https://www.locatorbeacons.co.nz/" },
+  { name: "People With Ideas", logoSrc: pwiLogo, link: "https://peoplewithideas.co.nz" },
 ] as const;
 
 /** Crew placeholders until names and photos are confirmed. Hidden until SHOW_CREW is on (config.ts). */

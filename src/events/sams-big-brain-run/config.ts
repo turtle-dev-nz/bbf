@@ -39,7 +39,7 @@ export const LIVE_TRACKING_ON: boolean = env.VITE_LIVE_TRACKING === "true";
 /**
  * Donors can give to NANOS, to the campaign itself (crew, documentary, fuel...), or split between
  * them (Raisely designations). On: the site shows both routes and its money wording covers both.
- * Off: the original "100% of donations go to NANOS" wording and single route.
+ * Off: the "Donations go to NANOS" wording and single route.
  * Change it here, or set VITE_SPLIT_DONATIONS=false at build time.
  */
 export const SPLIT_DONATIONS_ON: boolean = (env.VITE_SPLIT_DONATIONS ?? "true") !== "false";
